@@ -1,0 +1,603 @@
+# Pocket Medicine 9th ed. study curriculum, in book order.
+# Each topic: [中文名稱, English name, search term, (more search terms...)]
+# Search terms must appear (case-insensitive) within the chapter's PDF pages;
+# scripts/verify_curriculum.py checks this and records the pages.
+# folder = Obsidian Medicine/<folder> the note is written to.
+
+- section: CARDIOLOGY
+  folder: 1-Cardiology
+  chapters:
+    - chapter: Electrocardiography
+      topics:
+        - [心電圖判讀, ECG interpretation, ECG]
+    - chapter: Chest Pain
+      topics:
+        - [胸痛鑑別診斷, Chest pain, chest pain]
+    - chapter: Noninvasive Evaluation of CAD
+      topics:
+        - [冠心症非侵入性檢查, Noninvasive evaluation of CAD, stress test]
+    - chapter: Coronary Angiography & PCI
+      topics:
+        - [冠狀動脈攝影與 PCI, Coronary angiography and PCI, PCI]
+    - chapter: Chronic Coronary Disease
+      topics:
+        - [慢性冠心症, Chronic coronary disease, chronic coronary]
+    - chapter: Acute Coronary Syndromes
+      topics:
+        - [非 ST 段上升急性冠心症, NSTE-ACS, NSTE-ACS, NSTEMI]
+        - [ST 段上升心肌梗塞, STEMI, STEMI]
+        - [心肌梗塞後併發症, Post-MI complications, rupture, LV thrombus]
+        - [急性冠心症後長期處置, Post-ACS long-term management, post-ACS]
+    - chapter: PA Catheter and Tailored Therapy
+      topics:
+        - [肺動脈導管與血行動力學, PA catheter and hemodynamics, PA catheter]
+        - [心因性休克, Cardiogenic shock, cardiogenic shock]
+    - chapter: Heart Failure
+      topics:
+        - [急性失代償心衰竭, Acute decompensated heart failure, ADHF, decompensated]
+        - [射出分率降低心衰竭, HFrEF, HFrEF]
+        - [射出分率保留心衰竭, HFpEF, HFpEF]
+    - chapter: Cardiomyopathies
+      topics:
+        - [擴張性心肌病變, Dilated cardiomyopathy, dilated cardiomyopathy]
+        - [肥厚性心肌病變, Hypertrophic cardiomyopathy, hypertrophic cardiomyopathy, HCM]
+        - [限制性與浸潤性心肌病變, Restrictive and infiltrative cardiomyopathy, restrictive]
+        - [心肌炎, Myocarditis, myocarditis]
+        - [壓力性心肌病變, Takotsubo cardiomyopathy, takotsubo]
+    - chapter: Valvular Heart Disease
+      topics:
+        - [主動脈瓣狹窄, Aortic stenosis, aortic stenosis]
+        - [主動脈瓣逆流, Aortic regurgitation, aortic regurgitation]
+        - [二尖瓣逆流, Mitral regurgitation, mitral regurgitation]
+        - [二尖瓣脫垂, Mitral valve prolapse, mitral valve prolapse]
+        - [二尖瓣狹窄, Mitral stenosis, mitral stenosis]
+        - [三尖瓣疾病, Tricuspid valve disease, tricuspid regurgitation]
+        - [人工心臟瓣膜, Prosthetic heart valves, prosthetic]
+    - chapter: Pericardial Disease
+      topics:
+        - [心包膜炎與心包膜積水, Pericarditis and pericardial effusion, pericarditis]
+        - [心包膜填塞, Pericardial tamponade, tamponade]
+        - [縮窄性心包膜炎, Constrictive pericarditis, constrictive pericarditis]
+    - chapter: Hypertension
+      topics:
+        - [高血壓, Hypertension, hypertension]
+        - [次發性高血壓, Secondary hypertension, secondary]
+        - [高血壓危症, Hypertensive crises, hypertensive emergency]
+    - chapter: Aortic Aneurysms
+      topics:
+        - [主動脈瘤, Aortic aneurysm, aneurysm]
+    - chapter: Acute Aortic Syndromes
+      topics:
+        - [急性主動脈症候群（主動脈剝離）, Acute aortic syndromes, dissection]
+    - chapter: Arrhythmias
+      topics:
+        - [心搏過緩與房室傳導阻滯, Bradycardia and AV block, AV block]
+        - [上心室頻脈, Supraventricular tachycardia, SVT]
+        - [預激症候群（WPW）, Wolff-Parkinson-White syndrome, WPW]
+        - [寬 QRS 心搏過速, Wide-complex tachycardia, wide-complex]
+        - [心室頻脈, Ventricular tachycardia, VT]
+        - [QT 延長症候群, Long QT syndrome, long QT, QT]
+    - chapter: Atrial Fibrillation
+      topics:
+        - [心房顫動, Atrial fibrillation, atrial fibrillation]
+        - [心房撲動, Atrial flutter, flutter, AFL]
+    - chapter: Syncope
+      topics:
+        - [昏厥, Syncope, syncope]
+    - chapter: Cardiac Rhythm Management Devices
+      topics:
+        - [心律調節器與植入式去顫器, Pacemakers and ICDs, pacemaker, ICD]
+    - chapter: Cardiac Risk Assessment for Noncardiac Surgery
+      topics:
+        - [非心臟手術術前心臟風險評估, Preoperative cardiac risk assessment, preoperative]
+    - chapter: Peripheral Artery Disease
+      topics:
+        - [周邊動脈疾病, Peripheral artery disease, peripheral artery disease, PAD]
+        - [急性肢體缺血, Acute limb ischemia, acute limb ischemia]
+
+- section: PULMONARY
+  folder: 2-Pulmonology
+  chapters:
+    - chapter: Dyspnea
+      topics:
+        - [呼吸困難鑑別診斷, Dyspnea, dyspnea]
+    - chapter: Pulmonary Function Tests
+      topics:
+        - [肺功能檢查判讀, Pulmonary function tests, PFT, spirometry]
+    - chapter: Asthma
+      topics:
+        - [氣喘長期控制, Asthma chronic management, asthma]
+        - [氣喘急性發作, Asthma exacerbation, exacerbation]
+    - chapter: Anaphylaxis
+      topics:
+        - [全身性過敏反應, Anaphylaxis, anaphylaxis]
+    - chapter: Chronic Obstructive Pulmonary Disease
+      topics:
+        - [慢性阻塞性肺病（穩定期）, COPD stable disease, COPD]
+        - [慢性阻塞性肺病急性惡化, COPD exacerbation, exacerbation]
+    - chapter: Solitary Pulmonary Nodule
+      topics:
+        - [單一肺結節, Solitary pulmonary nodule, nodule]
+    - chapter: Hemoptysis
+      topics:
+        - [咳血, Hemoptysis, hemoptysis]
+    - chapter: Bronchiectasis
+      topics:
+        - [支氣管擴張症, Bronchiectasis, bronchiectasis]
+    - chapter: Cystic Fibrosis
+      topics:
+        - [囊性纖維化, Cystic fibrosis, cystic fibrosis]
+    - chapter: Interstitial Lung Disease
+      topics:
+        - [間質性肺病總論, Interstitial lung disease, ILD]
+        - [特發性肺纖維化, Idiopathic pulmonary fibrosis, IPF]
+        - [類肉瘤病, Sarcoidosis, sarcoidosis]
+        - [過敏性肺炎, Hypersensitivity pneumonitis, hypersensitivity pneumonitis]
+    - chapter: Pleural Effusion
+      topics:
+        - [肋膜積水, Pleural effusion, pleural effusion]
+        - [複雜性肋膜積水與膿胸, Complicated parapneumonic effusion and empyema, empyema]
+    - chapter: Venous Thromboembolism
+      topics:
+        - [深部靜脈栓塞, Deep vein thrombosis, DVT]
+        - [肺栓塞, Pulmonary embolism, PE]
+    - chapter: Pulmonary Hypertension
+      topics:
+        - [肺高壓, Pulmonary hypertension, pulmonary hypertension]
+    - chapter: Respiratory Failure
+      topics:
+        - [急性呼吸衰竭, Acute respiratory failure, respiratory failure, hypoxemia]
+    - chapter: Mechanical Ventilation
+      topics:
+        - [呼吸器設定與管理, Mechanical ventilation management, ventilat]
+        - [呼吸器脫離, Ventilator weaning, SBT, weaning]
+    - chapter: Acute Respiratory Distress Syndrome
+      topics:
+        - [急性呼吸窘迫症候群, ARDS, ARDS, acute respiratory distress]
+    - chapter: Sepsis and Shock
+      topics:
+        - [敗血症與敗血性休克, Sepsis and septic shock, sepsis]
+        - [休克分類與處置, Shock, shock]
+    - chapter: Toxicology
+      topics:
+        - [常見藥物中毒處置, Toxicology, overdose, toxic]
+        - [乙醯胺酚中毒, Acetaminophen overdose, acetaminophen]
+    - chapter: Lung Transplant
+      topics:
+        - [肺移植, Lung transplant, transplant]
+
+- section: GASTROENTEROLOGY
+  folder: 3-Gastroenterology_Hepatology
+  chapters:
+    - chapter: Esophageal and Gastric Disorders
+      topics:
+        - [吞嚥困難與食道疾病, Dysphagia and esophageal disorders, dysphagia]
+        - [胃食道逆流, GERD, GERD]
+        - [消化性潰瘍, Peptic ulcer disease, PUD, peptic ulcer]
+    - chapter: Gastrointestinal Bleeding
+      topics:
+        - [上消化道出血, Upper GI bleeding, UGIB]
+        - [下消化道出血, Lower GI bleeding, LGIB]
+    - chapter: Diarrhea
+      topics:
+        - [急性腹瀉, Acute diarrhea, acute diarrhea]
+        - [慢性腹瀉, Chronic diarrhea, chronic diarrhea]
+        - [困難梭狀桿菌感染, Clostridioides difficile infection, difficile]
+    - chapter: Dysmotility & Nutrition
+      topics:
+        - [腸胃蠕動異常（胃輕癱、便秘）, Dysmotility, gastroparesis, constipation]
+        - [營養支持, Nutrition support, nutrition]
+    - chapter: Disorders of the Colon
+      topics:
+        - [憩室炎與憩室出血, Diverticular disease, diverticulitis]
+        - [大腸息肉, Colonic polyps, polyp]
+    - chapter: Inﬂammatory Bowel Disease
+      topics:
+        - [潰瘍性結腸炎, Ulcerative colitis, ulcerative colitis, UC]
+        - [克隆氏症, Crohn's disease, Crohn]
+    - chapter: Intestinal Ischemia
+      topics:
+        - [急性腸繫膜缺血, Acute mesenteric ischemia, acute mesenteric ischemia]
+        - [慢性腸繫膜缺血, Chronic mesenteric ischemia, chronic mesenteric ischemia]
+        - [缺血性結腸炎, Ischemic colitis, ischemic colitis]
+    - chapter: Pancreatitis
+      topics:
+        - [急性胰臟炎, Acute pancreatitis, acute pancreatitis, pancreatitis]
+        - [慢性胰臟炎, Chronic pancreatitis, chronic pancreatitis]
+    - chapter: Abnormal Liver Tests
+      topics:
+        - [肝功能異常判讀, Abnormal liver tests, liver tests, ALT]
+        - [自體免疫胰臟炎, Autoimmune pancreatitis, autoimmune pancreatitis]
+    - chapter: Hepatitis
+      topics:
+        - [A 型與 E 型肝炎, Hepatitis A and E, HAV, HEV]
+        - [B 型肝炎, Hepatitis B, HBV]
+        - [C 型肝炎, Hepatitis C, HCV]
+        - [酒精性肝炎, Alcohol-associated hepatitis, alcohol]
+        - [自體免疫肝炎, Autoimmune hepatitis, autoimmune hepatitis, AIH]
+        - [藥物性肝損傷, Drug-induced liver injury, DILI, hepatotoxicity]
+    - chapter: Acute Liver Failure
+      topics:
+        - [急性肝衰竭, Acute liver failure, acute liver failure, ALF]
+    - chapter: Cirrhosis
+      topics:
+        - [肝硬化總論, Cirrhosis, cirrhosis]
+        - [肝性腦病變, Hepatic encephalopathy, encephalopathy]
+        - [食道胃靜脈瘤出血, Variceal hemorrhage, varice]
+        - [肝腎症候群, Hepatorenal syndrome, hepatorenal, HRS]
+        - [代謝功能障礙相關脂肪肝病, MASLD, MASLD, NAFLD, steatotic]
+        - [血色素沉著症, Hemochromatosis, hemochromatosis]
+        - [威爾森氏症, Wilson disease, Wilson]
+        - [原發性膽汁性膽管炎, Primary biliary cholangitis, PBC]
+        - [原發性硬化性膽管炎, Primary sclerosing cholangitis, PSC]
+        - [肝臟移植, Liver transplantation, transplant]
+    - chapter: Hepatic Vascular Disease
+      topics:
+        - [布加氏症候群, Budd-Chiari syndrome, Budd-Chiari]
+        - [門靜脈栓塞, Portal vein thrombosis, portal vein thrombosis, PVT]
+    - chapter: Ascites
+      topics:
+        - [腹水評估與處置, Ascites, ascites]
+        - [自發性細菌性腹膜炎, Spontaneous bacterial peritonitis, SBP]
+    - chapter: Biliary Tract Disease
+      topics:
+        - [膽結石與急性膽囊炎, Cholelithiasis and acute cholecystitis, cholecystitis]
+        - [總膽管結石, Choledocholithiasis, choledocholithiasis]
+        - [急性膽管炎, Acute cholangitis, cholangitis]
+
+- section: NEPHROLOGY
+  folder: 4-Nephrology
+  chapters:
+    - chapter: Acid–Base Disturbances
+      topics:
+        - [酸鹼判讀總論, Approach to acid-base disorders, acid-base, anion gap]
+        - [代謝性酸中毒, Metabolic acidosis, metabolic acidosis]
+        - [代謝性鹼中毒, Metabolic alkalosis, metabolic alkalosis]
+        - [呼吸性酸中毒, Respiratory acidosis, respiratory acidosis]
+    - chapter: Sodium and Water Homeostasis
+      topics:
+        - [呼吸性鹼中毒, Respiratory alkalosis, respiratory alkalosis]
+        - [低血鈉, Hyponatremia, hyponatremia]
+        - [高血鈉, Hypernatremia, hypernatremia]
+        - [多尿與尿崩症, Polyuria and diabetes insipidus, polyuria, diabetes insipidus]
+    - chapter: Potassium Homeostasis
+      topics:
+        - [低血鉀, Hypokalemia, hypokalemia]
+        - [高血鉀, Hyperkalemia, hyperkalemia]
+    - chapter: Kidney Disease
+      topics:
+        - [急性腎損傷, Acute kidney injury, acute kidney injury, AKI]
+        - [急性間質性腎炎, Acute interstitial nephritis, AIN, interstitial nephritis]
+        - [顯影劑相關腎損傷, Contrast-associated AKI, contrast]
+        - [慢性腎臟病, Chronic kidney disease, chronic kidney disease, CKD]
+        - [利尿劑使用, Diuresis, diuretic]
+        - [腎臟替代療法與透析, Renal replacement therapy and dialysis, dialysis]
+    - chapter: Glomerular Disease
+      topics:
+        - [腎絲球腎炎, Glomerulonephritis, glomerulonephritis]
+        - [無症狀腎絲球性血尿, Asymptomatic glomerular hematuria, asymptomatic]
+        - [腎病症候群, Nephrotic syndrome, nephrotic]
+    - chapter: Urinalysis
+      topics:
+        - [尿液檢查判讀, Urinalysis, urinalysis]
+        - [蛋白尿, Proteinuria, proteinuria]
+        - [血尿, Hematuria, hematuria]
+    - chapter: Nephrolithiasis
+      topics:
+        - [腎結石, Nephrolithiasis, nephrolithiasis, stone]
+
+- section: HEMATOLOGY-ONCOLOGY
+  folder: 5-Hematology_Oncology
+  chapters:
+    - chapter: Anemia
+      topics:
+        - [貧血評估總論, Approach to anemia, anemia]
+        - [缺鐵性貧血, Iron deficiency anemia, iron deficiency]
+        - [地中海型貧血, Thalassemia, thalassemia]
+        - [正球性貧血與慢性病貧血, Normocytic anemia and anemia of inflammation, normocytic, inflammation]
+        - [巨球性貧血（B12／葉酸缺乏）, Macrocytic anemia, macrocytic, B12]
+        - [全血球低下與再生不良性貧血, Pancytopenia and aplastic anemia, pancytopenia, aplastic]
+        - [鐮刀型紅血球疾病, Sickle cell disease, sickle]
+        - [溶血性貧血, Hemolytic anemia, hemolytic, hemolysis]
+        - [G6PD 缺乏症, G6PD deficiency, G6PD]
+        - [自體免疫溶血性貧血, Autoimmune hemolytic anemia, AIHA, autoimmune hemolytic]
+    - chapter: Disorders of Hemostasis
+      topics:
+        - [出血傾向評估, Approach to bleeding disorders, bleeding, hemostasis]
+    - chapter: Platelet Disorders
+      topics:
+        - [血小板低下評估, Thrombocytopenia, thrombocytopenia]
+        - [免疫性血小板低下紫斑症, Immune thrombocytopenia, ITP]
+        - [肝素誘發血小板低下, Heparin-induced thrombocytopenia, HIT]
+        - [血栓性微血管病變（TTP／HUS）, Thrombotic microangiopathy, TTP, HUS]
+        - [類血友病與血小板功能異常, von Willebrand disease and platelet function disorders, von Willebrand, vWD]
+    - chapter: Coagulopathies
+      topics:
+        - [血友病, Hemophilia, hemophilia]
+        - [瀰漫性血管內凝血, Disseminated intravascular coagulation, DIC]
+        - [維生素 K 缺乏與抗凝血劑逆轉, Vitamin K deficiency and anticoagulant reversal, vitamin K, reversal]
+    - chapter: Hypercoagulable States
+      topics:
+        - [易栓症, Hypercoagulable states, hypercoagulable, thrombophilia]
+        - [抗磷脂抗體症候群, Antiphospholipid syndrome, antiphospholipid, APS]
+    - chapter: Disorders of Leukocytes
+      topics:
+        - [白血球增多與減少, Leukocytosis and leukopenia, leukocytosis, neutropenia]
+    - chapter: Transfusion Medicine
+      topics:
+        - [輸血與輸血反應, Transfusion and transfusion reactions, transfusion]
+    - chapter: Myeloid Neoplasms
+      topics:
+        - [骨髓化生不良症候群, Myelodysplastic syndromes, MDS, myelodysplastic]
+    - chapter: Myeloproliferative Neoplasms
+      topics:
+        - [真性紅血球增多症, Polycythemia vera, polycythemia vera, PV]
+        - [原發性血小板增多症, Essential thrombocythemia, essential thrombocythemia, ET]
+        - [原發性骨髓纖維化, Primary myelofibrosis, myelofibrosis]
+        - [慢性骨髓性白血病, Chronic myeloid leukemia, CML]
+    - chapter: Leukemia
+      topics:
+        - [急性骨髓性白血病, Acute myeloid leukemia, AML]
+        - [急性前骨髓細胞白血病, Acute promyelocytic leukemia, APL]
+        - [急性淋巴性白血病, Acute lymphoblastic leukemia, ALL]
+    - chapter: Lymphoma and CLL
+      topics:
+        - [何杰金氏淋巴瘤, Hodgkin lymphoma, Hodgkin]
+        - [非何杰金氏淋巴瘤, Non-Hodgkin lymphoma, NHL, DLBCL]
+        - [慢性淋巴性白血病, Chronic lymphocytic leukemia, CLL]
+    - chapter: Plasma Cell Dyscrasias
+      topics:
+        - [多發性骨髓瘤, Multiple myeloma, myeloma]
+        - [意義未明單株免疫球蛋白症, MGUS, MGUS]
+        - [華氏巨球蛋白血症, Waldenström macroglobulinemia, Waldenstr]
+    - chapter: Hematopoietic Stem Cell Transplantation
+      topics:
+        - [造血幹細胞移植與移植物對抗宿主病, HSCT and graft-versus-host disease, HSCT, GVHD]
+    - chapter: Immunotherapy & Cellular Therapy
+      topics:
+        - [免疫檢查點抑制劑副作用, Immune checkpoint inhibitor toxicities, checkpoint, irAE]
+        - [CAR-T 細胞治療與細胞激素釋放症候群, CAR-T and cytokine release syndrome, CAR, CRS]
+    - chapter: Lung Cancer
+      topics:
+        - [非小細胞肺癌, Non-small cell lung cancer, NSCLC]
+        - [小細胞肺癌, Small cell lung cancer, SCLC]
+    - chapter: Breast Cancer
+      topics:
+        - [乳癌, Breast cancer, breast]
+    - chapter: Prostate Cancer
+      topics:
+        - [攝護腺癌, Prostate cancer, prostate]
+    - chapter: Colorectal Cancer
+      topics:
+        - [大腸直腸癌, Colorectal cancer, colorectal, CRC]
+    - chapter: Pancreatic Tumors
+      topics:
+        - [胰臟癌, Pancreatic cancer, pancreatic]
+    - chapter: Other Solid Tumors
+      topics:
+        - [肝細胞癌, Hepatocellular carcinoma, HCC]
+        - [胃癌與食道癌, Gastric and esophageal cancer, gastric, esophageal]
+        - [黑色素瘤, Cutaneous melanoma, melanoma]
+        - [卵巢癌, Ovarian cancer, ovarian]
+        - [原發性腦瘤與腦轉移, Primary CNS tumors and brain metastases, brain metastases, CNS tumor]
+    - chapter: Oncologic Emergencies
+      topics:
+        - [嗜中性球低下發燒, Febrile neutropenia, neutropenia, fever and neutropenia]
+        - [轉移性脊髓壓迫, Metastatic spinal cord compression, spinal cord compression]
+        - [腫瘤溶解症候群, Tumor lysis syndrome, tumor lysis]
+    - chapter: Therapy Side Effects
+      topics:
+        - [化學治療副作用, Chemotherapy side effects, toxicity, chemotherapy]
+
+- section: INFECTIOUS DISEASES
+  folder: 6-Infectious_Disease
+  chapters:
+    - chapter: Pneumonia
+      topics:
+        - [社區型肺炎, Community-acquired pneumonia, CAP]
+        - [院內與呼吸器相關肺炎, Hospital-acquired and ventilator-associated pneumonia, HAP, VAP]
+        - [病毒性呼吸道感染（流感、COVID-19）, Viral respiratory infections, influenza, COVID]
+    - chapter: Fungal Infections
+      topics:
+        - [念珠菌感染, Candidiasis, Candida]
+        - [麴菌症, Aspergillosis, Aspergill]
+        - [隱球菌感染, Cryptococcosis, Cryptococc]
+        - [地方性黴菌感染, Endemic fungi, endemic]
+    - chapter: Infections in Immunosuppressed Hosts
+      topics:
+        - [免疫不全宿主感染, Infections in immunosuppressed hosts, immunosuppressed, transplant]
+    - chapter: Urinary Tract Infections
+      topics:
+        - [膀胱炎與腎盂腎炎, Cystitis and pyelonephritis, cystitis, pyelonephritis]
+        - [無症狀菌尿與導尿管相關泌尿道感染, Asymptomatic bacteriuria and CAUTI, asymptomatic bacteriuria, catheter]
+    - chapter: Sexually Transmitted Infections
+      topics:
+        - [梅毒, Syphilis, syphilis]
+        - [淋病與披衣菌感染, Gonorrhea and chlamydia, gonorrhea, chlamydia]
+    - chapter: Skin and Soft Tissue Infections
+      topics:
+        - [蜂窩性組織炎, Cellulitis, cellulitis]
+        - [壞死性筋膜炎, Necrotizing fasciitis, necrotizing]
+        - [糖尿病足感染, Diabetic foot infection, diabetic foot]
+        - [骨髓炎, Osteomyelitis, osteomyelitis]
+    - chapter: Infections of the Nervous System
+      topics:
+        - [硬脊膜外膿瘍, Epidural abscess, epidural abscess]
+        - [急性細菌性腦膜炎, Acute bacterial meningitis, bacterial meningitis]
+        - [無菌性腦膜炎與病毒性腦炎, Aseptic meningitis and viral encephalitis, aseptic meningitis, encephalitis]
+        - [貝爾氏麻痺, Bell's palsy, Bell]
+        - [帶狀疱疹, Herpes zoster, zoster]
+    - chapter: Bacteremia & Endocarditis
+      topics:
+        - [菌血症（含金黃色葡萄球菌菌血症）, Bacteremia, bacteremia]
+        - [感染性心內膜炎, Infective endocarditis, endocarditis]
+    - chapter: Tuberculosis
+      topics:
+        - [活動性結核病, Active tuberculosis, tuberculosis, TB]
+        - [潛伏結核感染, Latent tuberculosis infection, latent, LTBI]
+    - chapter: HIV/AIDS
+      topics:
+        - [HIV 感染與抗反轉錄病毒治療, HIV infection and ART, ART, HIV]
+        - [HIV 伺機性感染, HIV opportunistic infections, opportunistic, PCP]
+    - chapter: Tick-Borne Diseases
+      topics:
+        - [萊姆病, Lyme disease, Lyme]
+        - [其他蜱媒疾病（巴貝蟲、艾利希體、洛磯山斑疹熱、兔熱病）, Other tick-borne diseases, babesiosis, ehrlichiosis, Rocky Mountain]
+    - chapter: Fever Syndromes
+      topics:
+        - [不明熱, Fever of unknown origin, FUO, unknown origin]
+        - [發燒合併皮疹, Fever and rash, rash]
+        - [旅遊後發燒, Fever in the returned traveler, traveler, malaria]
+
+- section: ENDOCRINOLOGY
+  folder: 7-Endocrinology
+  chapters:
+    - chapter: Pituitary Disorders
+      topics:
+        - [腦下垂體功能低下, Hypopituitarism, hypopituitarism]
+        - [高泌乳素血症, Hyperprolactinemia, prolactin]
+        - [肢端肥大症, Acromegaly, acromegaly]
+    - chapter: Thyroid Disorders
+      topics:
+        - [甲狀腺功能亢進, Hyperthyroidism, hyperthyroidism, thyrotoxicosis]
+        - [甲狀腺功能低下, Hypothyroidism, hypothyroidism]
+        - [甲狀腺風暴與黏液水腫昏迷, Thyroid storm and myxedema coma, thyroid storm, myxedema]
+        - [甲狀腺炎, Thyroiditis, thyroiditis]
+        - [甲狀腺結節, Thyroid nodules, nodule]
+        - [非甲狀腺疾病症候群, Nonthyroidal illness, sick euthyroid, nonthyroidal]
+        - [Amiodarone 與甲狀腺疾病, Amiodarone and thyroid disease, amiodarone]
+    - chapter: Adrenal Disorders
+      topics:
+        - [庫欣氏症候群, Cushing's syndrome, Cushing]
+        - [原發性高醛固酮症, Hyperaldosteronism, hyperaldosteronism]
+        - [腎上腺功能不全, Adrenal insufficiency, adrenal insufficiency]
+        - [嗜鉻細胞瘤與副神經節瘤, Pheochromocytoma and paraganglioma, pheochromocytoma]
+        - [腎上腺偶發瘤, Adrenal incidentaloma, incidentaloma]
+    - chapter: Calcium Disorders
+      topics:
+        - [高血鈣（含副甲狀腺功能亢進）, Hypercalcemia, hypercalcemia, hyperparathyroidism]
+        - [低血鈣, Hypocalcemia, hypocalcemia]
+    - chapter: Diabetes Mellitus
+      topics:
+        - [糖尿病診斷與第 2 型糖尿病治療, Type 2 diabetes management, type 2, metformin]
+        - [第 1 型糖尿病與胰島素治療, Type 1 diabetes and insulin therapy, type 1, insulin]
+        - [糖尿病慢性併發症, Chronic complications of diabetes, retinopathy, nephropathy]
+        - [糖尿病酮酸中毒, Diabetic ketoacidosis, DKA]
+        - [高血糖高滲透壓狀態, Hyperosmolar hyperglycemic state, HHS, hyperosmolar]
+        - [低血糖, Hypoglycemia, hypoglycemia]
+    - chapter: Lipid Disorders
+      topics:
+        - [血脂異常, Dyslipidemia, LDL, statin]
+    - chapter: Obesity and Weight Management
+      topics:
+        - [肥胖與體重管理, Obesity and weight management, obesity, GLP-1]
+
+- section: RHEUMATOLOGY
+  folder: 8-Rheumatology
+  chapters:
+    - chapter: Approach to Rheumatic Disease
+      topics:
+        - [風濕病評估與自體抗體判讀, Approach to rheumatic disease and autoantibodies, autoantibod, ANA]
+    - chapter: Infectious Arthritis & Bursitis
+      topics:
+        - [細菌性關節炎, Bacterial (nongonococcal) arthritis, nongonococcal, septic]
+        - [播散性淋菌感染, Disseminated gonococcal infection, gonococcal, DGI]
+        - [滑囊炎, Bursitis, bursitis]
+    - chapter: Crystal Deposition Arthritides
+      topics:
+        - [痛風, Gout, gout]
+        - [焦磷酸鈣沉積症（假性痛風）, CPPD deposition disease, CPPD, pseudogout]
+    - chapter: Rheumatoid Arthritis
+      topics:
+        - [類風濕性關節炎, Rheumatoid arthritis, rheumatoid]
+    - chapter: Adult-Onset Still’s Disease & Relapsing Polychondritis
+      topics:
+        - [成人史迪爾氏病, Adult-onset Still's disease, Still]
+        - [復發性多軟骨炎, Relapsing polychondritis, polychondritis]
+    - chapter: Seronegative Spondyloarthritis
+      topics:
+        - [僵直性脊椎炎與中軸型脊椎關節炎, Axial spondyloarthritis, ankylosing, axial]
+        - [乾癬性關節炎, Psoriatic arthritis, psoriatic]
+        - [反應性關節炎, Reactive arthritis, reactive]
+        - [發炎性腸道疾病相關關節炎, IBD-associated arthritis, IBD]
+    - chapter: Connective Tissue Diseases
+      topics:
+        - [全身性硬化症, Systemic sclerosis, systemic sclerosis, scleroderma]
+        - [雷諾氏現象, Raynaud's phenomenon, Raynaud]
+        - [發炎性肌病變（皮肌炎／多發性肌炎）, Idiopathic inflammatory myopathies, myositis, dermatomyositis]
+        - [修格蘭氏症候群, Sjögren's syndrome, Sj]
+        - [混合結締組織病, Mixed connective tissue disease, MCTD]
+    - chapter: Systemic Lupus Erythematosus
+      topics:
+        - [全身性紅斑性狼瘡, Systemic lupus erythematosus, SLE]
+        - [狼瘡腎炎, Lupus nephritis, nephritis]
+    - chapter: IgG4-Related Disease
+      topics:
+        - [IgG4 相關疾病, IgG4-related disease, IgG4]
+    - chapter: Vasculitis
+      topics:
+        - [巨細胞動脈炎, Giant cell arteritis, giant cell]
+        - [高安氏動脈炎, Takayasu arteritis, Takayasu]
+        - [結節性多動脈炎, Polyarteritis nodosa, polyarteritis, PAN]
+        - [ANCA 相關血管炎（GPA／MPA／EGPA）, ANCA-associated vasculitis, ANCA]
+        - [IgA 血管炎, IgA vasculitis, IgA vasculitis, Henoch]
+        - [冷凝球蛋白血症血管炎, Cryoglobulinemic vasculitis, cryoglobulin]
+        - [貝西氏症, Behçet's disease, Beh]
+    - chapter: Autoinﬂammatory Syndromes
+      topics:
+        - [自體發炎症候群, Autoinflammatory syndromes, autoinflammatory, FMF]
+    - chapter: Amyloidosis
+      topics:
+        - [類澱粉沉積症, Amyloidosis, amyloid]
+
+- section: NEUROLOGY
+  folder: 9-Neurology
+  chapters:
+    - chapter: Change in Mental Status
+      topics:
+        - [意識改變與昏迷, Altered mental status and coma, coma]
+        - [譫妄, Delirium, delirium]
+    - chapter: Seizures
+      topics:
+        - [癲癇發作, Seizures, seizure]
+        - [癲癇重積狀態, Status epilepticus, status epilepticus]
+    - chapter: Alcohol Withdrawal
+      topics:
+        - [酒精戒斷, Alcohol withdrawal, withdrawal]
+    - chapter: Dizziness
+      topics:
+        - [頭暈與眩暈, Dizziness and vertigo, vertigo, dizziness]
+    - chapter: Stroke
+      topics:
+        - [缺血性中風, Ischemic stroke, ischemic stroke]
+        - [短暫性腦缺血發作, Transient ischemic attack, TIA]
+        - [顱內出血, Intracranial hemorrhage, intracranial hemorrhage, ICH]
+        - [蜘蛛網膜下腔出血, Subarachnoid hemorrhage, subarachnoid, SAH]
+    - chapter: Weakness & Neuromuscular Dysfunction
+      topics:
+        - [周邊神經病變, Peripheral neuropathy, neuropath]
+        - [格林－巴利症候群, Guillain-Barré syndrome, Guillain, GBS]
+        - [重症肌無力, Myasthenia gravis, myasthenia]
+        - [肌病變, Myopathies, myopath]
+    - chapter: Headache
+      topics:
+        - [頭痛（含偏頭痛）, Headache, headache, migraine]
+    - chapter: Back and Spinal Cord Disease
+      topics:
+        - [下背痛, Low back pain, back pain]
+        - [脊髓壓迫, Spinal cord compression, spinal cord compression, cord compression]
+        - [神經根壓迫, Nerve root compression, radiculopathy, nerve root]
+
+- section: CONSULTS
+  folder: Unmapped_Clinical_Domain
+  chapters:
+    - chapter: Surgical Issues
+      topics:
+        - [急性腹症, Acute abdomen, acute abdomen, abdominal pain]
+        - [四肢急症（腔室症候群）, Extremity emergencies, compartment]
+    - chapter: Ob/Gyn Issues
+      topics:
+        - [異常陰道出血, Abnormal vaginal bleeding, vaginal bleeding]
+    - chapter: Ophthalmic Issues
+      topics:
+        - [眼科急症, Ocular emergencies, ocular emergenc, visual]

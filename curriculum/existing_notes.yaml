@@ -1,0 +1,22 @@
+# Curriculum topic (中文名稱) -> existing note under Medicine/ that covers the same topic.
+# These topics will SUPPLEMENT the existing note with Pocket Medicine (same note,
+# no new note) instead of creating a new one. Drug-summary notes are deliberately
+# not mapped to disease topics.
+胸痛鑑別診斷: 1-Cardiology/胸悶評估.md
+射出分率降低心衰竭: 1-Cardiology/心衰竭診斷與藥物選擇.md
+呼吸困難鑑別診斷: 2-Pulmonology/呼吸喘評估.md
+肺栓塞: 2-Pulmonology/急性肺栓塞.md
+氣喘長期控制: 2-Pulmonology/氣喘診斷及治療.md
+間質性肺病總論: 2-Pulmonology/間質性肺病診斷以及治療.md
+急性膽管炎: 3-Gastroenterology_Hepatology/急性膽道炎診斷及治療.md
+肝功能異常判讀: 3-Gastroenterology_Hepatology/肝功能異常鑑別診斷.md
+低血鈉: 4-Nephrology/低血鈉鑑別診斷以及處理流程.md
+利尿劑使用: 4-Nephrology/利尿劑劑量以及種類選擇.md
+急性腎損傷: 4-Nephrology/急性腎損傷.md
+高血鉀: 4-Nephrology/請整理成人高血鉀的鑑別診斷、緊急處置與監測重點，使用表格呈現。4這是系統測試，不.md
+瀰漫性血管內凝血: 5-Hematology_Oncology/DIC診斷方式與治療.md
+免疫性血小板低下紫斑症: 5-Hematology_Oncology/ITP診斷以及治療.md
+大腸直腸癌: 5-Hematology_Oncology/大腸癌診斷及治療.md
+糖尿病酮酸中毒: 7-Endocrinology/DKA診斷流程以及治療方式.md
+腎上腺功能不全: 7-Endocrinology/adrenal-insufficiency.md
+血脂異常: 9-Neurology/血脂及膽固醇異常之用藥建議.md
