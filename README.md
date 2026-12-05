@@ -11,6 +11,7 @@ Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。�
 - [x] Obsidian 進度總表 `Medicine/Pocket 學習進度.md`（每次執行後更新；寄信失敗標 ⚠️，不自動重寄）
 - [x] 2026-12-05 整體演練（`daily --workdir`，暫存 vault、不寄信）：pm001 新筆記 132 秒、pm002 補充「胸悶評估」副本 115 秒（PDF 26–29 頁，多處引用）、進度表連結正確
 - [ ] 啟用排程：`launchd/com.morgan.im-board-curriculum.plist`（預設每天 06:00）待使用者確認時間後載入
+- [x] 2026-12-05 使用者決定演練的 pm001、pm002 直接採用為正式版（不補寄）；「胸悶評估」更新前備份在原專案 `data/hermes/manual_backups/20261205-curriculum-adopt/`；正式進度從 pm003 開始
 - [ ] 尚未實際驗證：launchd 環境下的 Mail.app 寄信（第一天需人工核對寄件匣與收件）
 - [ ] Discord 每日摘要（選配）
 
