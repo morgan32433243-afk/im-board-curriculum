@@ -6,9 +6,13 @@ Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。�
 - [x] 第一階段：從私有 Pocket 索引擷取章節、建立 308 題疾病清單並逐題驗證頁碼 → 待使用者審核 `curriculum/疾病清單審核.md`
 - [x] 清單審核：使用者 2026-12-05 決定不刪題
 - [x] 第二階段：試跑 1 題（pm007 STEMI，Claude，169 秒，暫存 vault、不寄信）→ 筆記寫入 `1-Cardiology`，格式同原流程；改用清單頁碼後重跑：Pocket 提供 PDF 47–54 頁並被引用（109 秒）
-- [x] 第三階段程式：`curriculum_runner.py daily`（書本順序、跳過已有筆記的 18 題、引擎依出題順序嚴格交替、失敗隔天重試同引擎、最多 2 次）、`status`；進度在 `data/progress.json`；單元測試 `tests/test_runner.py`
+- [x] 第三階段程式：`curriculum_runner.py daily`（書本順序、引擎依新筆記出題順序嚴格交替、失敗隔天重試同引擎、最多 2 次）、`status`；進度在 `data/progress.json`；單元測試 `tests/test_runner.py`
+- [x] 已有筆記的 18 題：輪到時改走原流程的 Pocket 補充（`pdf_supplement.supplement`，同一篇筆記、備份＋可 `#筆記復原`），頁碼用清單；引擎沿用原筆記的引擎；補充後也寄信（使用者決定每篇都寄）
+- [x] Obsidian 進度總表 `Medicine/Pocket 學習進度.md`（每次執行後更新；寄信失敗標 ⚠️，不自動重寄）
+- [x] 2026-12-05 整體演練（`daily --workdir`，暫存 vault、不寄信）：pm001 新筆記 132 秒、pm002 補充「胸悶評估」副本 115 秒（PDF 26–29 頁，多處引用）、進度表連結正確
 - [ ] 啟用排程：`launchd/com.morgan.im-board-curriculum.plist`（預設每天 06:00）待使用者確認時間後載入
-- [ ] 已有筆記的 18 題：改為補充原筆記（尚未實作）；Discord 每日摘要（選配）
+- [ ] 尚未實際驗證：launchd 環境下的 Mail.app 寄信（第一天需人工核對寄件匣與收件）
+- [ ] Discord 每日摘要（選配）
 
 ## 已決定（2026-12-05，使用者）
 - 獨立新專案；課表細到約 300 個疾病；照書本順序一科一科來。
@@ -31,6 +35,7 @@ Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。�
 ```sh
 ~/.hermes/hermes-agent/venv/bin/python curriculum_runner.py daily --dry-run   # 看下一批 4 題
 ~/.hermes/hermes-agent/venv/bin/python curriculum_runner.py status            # 進度
+~/.hermes/hermes-agent/venv/bin/python curriculum_runner.py daily --count 2 --workdir <暫存資料夾>   # 演練：不寫正式 vault、不寄信
 cp launchd/com.morgan.im-board-curriculum.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.morgan.im-board-curriculum.plist
 ```
 排程只從 `~/.hermes/.env` 讀取 `OBSIDIAN_VAULT_PATH`、`MEDMAIL_AUTO_SEND`、`MEDMAIL_CONFIG`，與 gateway 寫同一個 vault、同一個寄信設定；不讀不印其他值。

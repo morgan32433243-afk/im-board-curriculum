@@ -8,6 +8,23 @@ from unittest import mock
 
 import curriculum_runner as r
 
+
+class DashboardTest(unittest.TestCase):
+    def test_links_and_marks(self):
+        vault = Path(tempfile.mkdtemp())
+        (vault / "Medicine" / "1-Cardiology").mkdir(parents=True)
+        (vault / "Medicine" / "1-Cardiology" / "甲病.md").write_text('---\njob_id: "j-pm001"\n---\nx\n')
+        state = {"pm001": {"status": "done", "job_id": "j-pm001", "engine": "claude", "mode": "new"},
+                 "pm003": {"status": "failed", "error": "RuntimeError", "attempts": 1}}
+        items = [dict(i, section="CARDIOLOGY") for i in ITEMS]
+        with mock.patch.dict(os.environ, {"MEDMAIL_OBSIDIAN_VAULT": str(vault)}):
+            text = r.write_dashboard(items, state).read_text()
+        self.assertIn("完成 **1 / 6** 題", text)
+        self.assertIn("- ✅ 001. [[1-Cardiology/甲病|甲病]]　claude", text)
+        self.assertIn("- ❌ 003. 丙病　RuntimeError（第 1 次）", text)
+        self.assertIn("- ⬜ 004. 丁病", text)
+        self.assertNotIn("note_type", text)
+
 ITEMS = [{"id": f"pm{n:03d}", "zh": z, "en": "x", "existing_note": e, "chapter": "C",
           "chapter_pages": [1, 2], "pages": [1], "anchor": 1}
          for n, (z, e) in enumerate([("甲病", None), ("乙病", "4-Nephrology/x.md"), ("丙病", None),
@@ -39,25 +56,40 @@ class DailyTest(unittest.TestCase):
             self.calls.append((item["id"], engine, send_mail))
             if item["id"] in fail:
                 raise RuntimeError("boom")
-            return {"job_id": "j-" + item["id"], "engine": engine, "mail": "submitted", "obsidian": "written", "seconds": 1}
+            return {"job_id": "j-" + item["id"], "mode": "new", "engine": engine, "mail": "submitted", "obsidian": "written", "seconds": 1}
         return ask
 
-    def test_book_order_skips_existing_and_alternates(self):
-        with mock.patch.object(r, "ask", self.fake_ask()):
+    def fake_supplement(self):
+        def supplement(item, *, send_mail, attempt, plugin=None):
+            self.calls.append((item["id"], "supplement", send_mail))
+            return {"job_id": "old-job", "mode": "supplement", "engine": "claude", "mail": "submitted",
+                    "obsidian": "updated", "seconds": 1}
+        return supplement
+
+    def test_book_order_supplements_existing_and_alternates(self):
+        with mock.patch.object(r, "ask", self.fake_ask()), \
+             mock.patch.object(r, "supplement_existing", self.fake_supplement()), \
+             mock.patch.object(r, "write_dashboard", lambda *a: None):
+            self.assertEqual(r.daily(3, False), 0)
             self.assertEqual(r.daily(2, False), 0)
-            self.assertEqual(r.daily(2, False), 0)
-        self.assertEqual(self.calls, [("pm001", "claude", True), ("pm003", "codex", True),
-                                      ("pm004", "claude", True), ("pm005", "codex", True)])
+        # The supplement (pm002) does not break the Claude/Codex alternation of new notes.
+        self.assertEqual(self.calls, [("pm001", "claude", True), ("pm002", "supplement", True),
+                                      ("pm003", "codex", True), ("pm004", "claude", True),
+                                      ("pm005", "codex", True)])
+        state = json.loads((self.tmp / "progress.json").read_text())
+        self.assertEqual(state["pm002"]["mode"], "supplement")
         self.assertNotIn("OTHER_SECRET", os.environ)
 
     def test_failure_retried_with_same_engine_then_given_up(self):
-        with mock.patch.object(r, "ask", self.fake_ask(fail={"pm001"})):
+        with mock.patch.object(r, "ask", self.fake_ask(fail={"pm001"})), \
+             mock.patch.object(r, "supplement_existing", self.fake_supplement()), \
+             mock.patch.object(r, "write_dashboard", lambda *a: None):
             self.assertEqual(r.daily(2, False), 1)   # pm001 claude fails, pm003 codex ok
             self.assertEqual(r.daily(2, False), 1)   # pm001 retried (claude), pm004 claude
             r.daily(2, False)                        # pm001 given up after 2 attempts
-        self.assertEqual(self.calls[:4], [("pm001", "claude", True), ("pm003", "codex", True),
-                                          ("pm001", "claude", True), ("pm004", "codex", True)])
-        self.assertEqual(self.calls[4][0], "pm005")
+        self.assertEqual(self.calls[:4], [("pm001", "claude", True), ("pm002", "supplement", True),
+                                          ("pm001", "claude", True), ("pm003", "codex", True)])
+        self.assertEqual(self.calls[4][0], "pm004")
         state = json.loads((self.tmp / "progress.json").read_text())
         self.assertEqual(state["pm001"]["status"], "failed")
         self.assertEqual(state["pm001"]["attempts"], 2)
