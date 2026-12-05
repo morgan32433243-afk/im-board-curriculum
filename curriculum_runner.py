@@ -13,10 +13,14 @@ so a question like "STEMI" gets the ACS chapter rather than an ECG page.
 
 Trial usage (temporary data dir and vault, mail never sent):
   <hermes venv python> curriculum_runner.py trial pm007 --workdir <scratch dir> [--engine claude|codex]
+Daily usage (launchd): the next 4 topics in book order, real vault, mail every note:
+  <hermes venv python> curriculum_runner.py daily [--count 4] [--dry-run]
+  <hermes venv python> curriculum_runner.py status
 """
 from __future__ import annotations
 
 import argparse
+import fcntl
 import hashlib
 import importlib.util
 import json
@@ -30,6 +34,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 WORKFLOW = Path.home() / "medical-answer-email-workflow"
 REAL_VAULT = Path.home() / "Library/Mobile Documents/iCloud~md~obsidian/Documents"
+STATE = ROOT / "data" / "progress.json"
+# Only these settings are taken from the gateway's env file; nothing else is read or logged.
+GATEWAY_ENV = Path.home() / ".hermes" / ".env"
+GATEWAY_KEYS = ("OBSIDIAN_VAULT_PATH", "MEDMAIL_AUTO_SEND", "MEDMAIL_CONFIG")
+MAX_ATTEMPTS = 2
+NON_DISEASE = ("判讀", "檢查", "評估", "鑑別", "總論", "攝影", "處置", "設定", "管理", "治療", "使用",
+               "支持", "移植", "調節器", "導管", "脫離", "輸血", "副作用", "長期", "分類", "營養")
 MAX_POCKET_PAGES = 8
 MAX_POCKET_CHARS = 30_000
 
@@ -45,13 +56,18 @@ def load_items() -> list[dict]:
     return json.loads((ROOT / "data" / "verified.json").read_text(encoding="utf-8"))
 
 
-def engine_for(item: dict) -> str:
-    """Rotation: odd-numbered topics -> Claude, even -> Codex."""
-    return "claude" if int(item["id"][2:]) % 2 == 1 else "codex"
+def engine_for(item: dict, position: int | None = None) -> str:
+    """Strict alternation in the order topics are asked: position = how many topics were
+    asked before this one (trial without a position falls back to the topic number)."""
+    n = position if position is not None else int(item["id"][2:]) - 1
+    return "claude" if n % 2 == 0 else "codex"
 
 
 def question_for(item: dict) -> str:
     """What the user would type in Discord; also becomes the note title."""
+    # Tests, procedures and approach topics are not diseases: ask for a summary instead.
+    if any(word in item["zh"] for word in NON_DISEASE):
+        return f"{item['zh']}（{item['en']}）重點整理"
     return f"{item['zh']}（{item['en']}）診斷及治療"
 
 
@@ -146,6 +162,100 @@ def ask(item: dict, engine: str, *, send_mail: bool, plugin=None) -> dict:
             "obsidian": note_status, "mail": mail, "pocket": pocket, "seconds": int(time.time() - started)}
 
 
+def load_gateway_env(path: Path | None = None) -> list[str]:
+    found = []
+    for line in (path or GATEWAY_ENV).read_text(encoding="utf-8").splitlines():
+        key, sep, value = line.removeprefix("export ").partition("=")
+        key = key.strip()
+        if sep and key in GATEWAY_KEYS:
+            os.environ[key] = value.strip().strip("'\"")
+            found.append(key)
+    return found
+
+
+def load_state() -> dict:
+    return json.loads(STATE.read_text(encoding="utf-8")) if STATE.is_file() else {}
+
+
+def save_state(state: dict) -> None:
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = STATE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, STATE)
+
+
+def next_topics(items: list[dict], state: dict, count: int) -> list[dict]:
+    """Book order. Done topics, topics with an existing note (left for supplement),
+    and topics that failed MAX_ATTEMPTS times are skipped."""
+    out = []
+    for item in items:
+        entry = state.get(item["id"], {})
+        if item.get("existing_note") or entry.get("status") == "done" or entry.get("attempts", 0) >= MAX_ATTEMPTS:
+            continue
+        out.append(item)
+        if len(out) == count:
+            break
+    return out
+
+
+def daily(count: int, dry_run: bool) -> int:
+    lock = open(ROOT / "data" / ".daily.lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("another daily run is in progress")
+        return 1
+    state = load_state()
+    topics = next_topics(load_items(), state, count)
+    if dry_run:
+        asked = sum(1 for e in state.values() if e.get("engine"))
+        for n, item in enumerate(topics):
+            print(item["id"], state.get(item["id"], {}).get("engine") or engine_for(item, asked + n), question_for(item))
+        return 0
+    keys = load_gateway_env()
+    if "OBSIDIAN_VAULT_PATH" not in keys:
+        print("gateway env missing OBSIDIAN_VAULT_PATH; refusing to run")
+        return 1
+    plugin = load_plugin()
+    failures = 0
+    asked = sum(1 for e in state.values() if e.get("engine"))
+    for item in topics:
+        entry = state.setdefault(item["id"], {})
+        entry["attempts"] = entry.get("attempts", 0) + 1
+        entry["last_try"] = datetime.now().isoformat(timespec="seconds")
+        try:
+            engine = entry.get("engine") or engine_for(item, asked)  # a retry keeps its engine
+            entry["engine"] = engine
+            asked += 1
+            result = ask(item, engine, send_mail=True, plugin=plugin)
+            entry.update(status="done", job_id=result["job_id"], engine=result["engine"],
+                         mail=result["mail"], obsidian=result["obsidian"], seconds=result["seconds"])
+            print(item["id"], "done", result["engine"], "mail=" + result["mail"], "obsidian=" + result["obsidian"])
+        except FileExistsError:
+            entry.update(status="done", note="job already existed")
+            print(item["id"], "done (job already existed)")
+        except Exception as exc:
+            failures += 1
+            entry.update(status="failed", error=type(exc).__name__)
+            print(item["id"], "failed", type(exc).__name__)
+        save_state(state)
+    return 1 if failures else 0
+
+
+def status() -> int:
+    items, state = load_items(), load_state()
+    done = sum(1 for i in items if state.get(i["id"], {}).get("status") == "done")
+    existing = sum(1 for i in items if i.get("existing_note"))
+    failed = [i["id"] for i in items if state.get(i["id"], {}).get("status") == "failed"]
+    left = len(items) - done - existing
+    print(f"done {done} / {len(items) - existing} (另有 {existing} 題已有筆記，留待補充)；剩 {left} 題，約 {-(-left // 4)} 天")
+    if failed:
+        print("failed:", ", ".join(failed))
+    nxt = next_topics(items, state, 4)
+    print("next:", "、".join(f"{i['id']} {i['zh']}" for i in nxt))
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -153,7 +263,15 @@ def main(argv=None) -> int:
     trial.add_argument("topic_id")
     trial.add_argument("--workdir", required=True, type=Path)
     trial.add_argument("--engine", choices=("claude", "codex"))
+    run = sub.add_parser("daily", help="next topics in book order; real vault; mails every note")
+    run.add_argument("--count", type=int, default=4)
+    run.add_argument("--dry-run", action="store_true")
+    sub.add_parser("status")
     args = parser.parse_args(argv)
+    if args.cmd == "daily":
+        return daily(args.count, args.dry_run)
+    if args.cmd == "status":
+        return status()
     work = args.workdir.resolve()
     if work == REAL_VAULT.resolve() or REAL_VAULT.resolve() in work.parents or WORKFLOW.resolve() in work.parents:
         parser.error("trial workdir must be a scratch directory")

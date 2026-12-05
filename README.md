@@ -6,7 +6,9 @@ Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。�
 - [x] 第一階段：從私有 Pocket 索引擷取章節、建立 308 題疾病清單並逐題驗證頁碼 → 待使用者審核 `curriculum/疾病清單審核.md`
 - [x] 清單審核：使用者 2026-12-05 決定不刪題
 - [x] 第二階段：試跑 1 題（pm007 STEMI，Claude，169 秒，暫存 vault、不寄信）→ 筆記寫入 `1-Cardiology`，格式同原流程；改用清單頁碼後重跑：Pocket 提供 PDF 47–54 頁並被引用（109 秒）
-- [ ] 第三階段：每日排程（4 題／天、Claude／Codex 輪流、每篇寄信）、Obsidian 進度總表、Discord 每日摘要
+- [x] 第三階段程式：`curriculum_runner.py daily`（書本順序、跳過已有筆記的 18 題、引擎依出題順序嚴格交替、失敗隔天重試同引擎、最多 2 次）、`status`；進度在 `data/progress.json`；單元測試 `tests/test_runner.py`
+- [ ] 啟用排程：`launchd/com.morgan.im-board-curriculum.plist`（預設每天 06:00）待使用者確認時間後載入
+- [ ] 已有筆記的 18 題：改為補充原筆記（尚未實作）；Discord 每日摘要（選配）
 
 ## 已決定（2026-12-05，使用者）
 - 獨立新專案；課表細到約 300 個疾病；照書本順序一科一科來。
@@ -24,6 +26,14 @@ Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。�
 | `curriculum_runner.py` | 出題並呼叫原流程函式（`ask()`）；`trial` 子指令只寫暫存資料夾、不寄信 |
 | `scripts/verify_curriculum.py` | 驗證每題的搜尋詞確實出現在該章節頁面 → `data/verified.json`、審核清單 |
 | `data/` | 執行資料（不進 Git） |
+
+## 每日排程
+```sh
+~/.hermes/hermes-agent/venv/bin/python curriculum_runner.py daily --dry-run   # 看下一批 4 題
+~/.hermes/hermes-agent/venv/bin/python curriculum_runner.py status            # 進度
+cp launchd/com.morgan.im-board-curriculum.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.morgan.im-board-curriculum.plist
+```
+排程只從 `~/.hermes/.env` 讀取 `OBSIDIAN_VAULT_PATH`、`MEDMAIL_AUTO_SEND`、`MEDMAIL_CONFIG`，與 gateway 寫同一個 vault、同一個寄信設定；不讀不印其他值。
 
 ## 重新產生審核清單
 ```sh
