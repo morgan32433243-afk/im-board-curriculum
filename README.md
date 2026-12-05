@@ -13,7 +13,7 @@ Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。�
 - [ ] 啟用排程：`launchd/com.morgan.im-board-curriculum.plist`（預設每天 06:00）待使用者確認時間後載入
 - [x] 2026-12-05 使用者決定演練的 pm001、pm002 直接採用為正式版（不補寄）；「胸悶評估」更新前備份在原專案 `data/hermes/manual_backups/20261205-curriculum-adopt/`；正式進度從 pm003 開始
 - [x] 2026-12-05 第一天手動執行（pm003–pm006）：4 篇寫入 `1-Cardiology`，寄信皆 submitted，Mail 寄件匣清空；進度 6/308
-- [ ] 等使用者確認醫院信箱收到 4 封 → 載入 launchd（每天 06:00，使用者已選定）
+- [x] 2026-12-05 使用者確認收到 4 封；launchd `com.morgan.im-board-curriculum` 已載入，每天 06:00 執行（第一次：2026-12-06）
 - [ ] launchd 環境下的 Mail.app 寄信需在第一次自動執行後核對
 - [ ] Discord 每日摘要（選配）
 
