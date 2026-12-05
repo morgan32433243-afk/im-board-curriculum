@@ -23,6 +23,9 @@ Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。�
 - 接受每天把相關的數頁 Pocket Medicine 內容送到雲端模型。
 - 已有同主題筆記者補充原筆記，不另建新筆記（`curriculum/existing_notes.yaml`）。
 
+## 使用說明
+給使用者看的簡易說明在原專案 `~/medical-answer-email-workflow/使用說明.md` 第八節（Obsidian 複本：`Medicine/醫學問答系統使用說明.md`）。
+
 ## 檔案
 | 檔案 | 用途 |
 |---|---|
