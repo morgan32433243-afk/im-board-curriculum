@@ -12,7 +12,9 @@ Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。�
 - [x] 2026-12-05 整體演練（`daily --workdir`，暫存 vault、不寄信）：pm001 新筆記 132 秒、pm002 補充「胸悶評估」副本 115 秒（PDF 26–29 頁，多處引用）、進度表連結正確
 - [ ] 啟用排程：`launchd/com.morgan.im-board-curriculum.plist`（預設每天 06:00）待使用者確認時間後載入
 - [x] 2026-12-05 使用者決定演練的 pm001、pm002 直接採用為正式版（不補寄）；「胸悶評估」更新前備份在原專案 `data/hermes/manual_backups/20261205-curriculum-adopt/`；正式進度從 pm003 開始
-- [ ] 尚未實際驗證：launchd 環境下的 Mail.app 寄信（第一天需人工核對寄件匣與收件）
+- [x] 2026-12-05 第一天手動執行（pm003–pm006）：4 篇寫入 `1-Cardiology`，寄信皆 submitted，Mail 寄件匣清空；進度 6/308
+- [ ] 等使用者確認醫院信箱收到 4 封 → 載入 launchd（每天 06:00，使用者已選定）
+- [ ] launchd 環境下的 Mail.app 寄信需在第一次自動執行後核對
 - [ ] Discord 每日摘要（選配）
 
 ## 已決定（2026-12-05，使用者）
@@ -30,7 +32,8 @@ Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。�
 | `scripts/extract_candidates.py` | 從索引目錄頁與章節標題擷取章節頁碼範圍 → `data/candidates.json` |
 | `curriculum_runner.py` | 出題並呼叫原流程函式（`ask()`）；`trial` 子指令只寫暫存資料夾、不寄信 |
 | `scripts/verify_curriculum.py` | 驗證每題的搜尋詞確實出現在該章節頁面 → `data/verified.json`、審核清單 |
-| `data/` | 執行資料（不進 Git） |
+| `data/progress.json` | 進度紀錄（題號、引擎、job_id、時間、寄信狀態；不含筆記內容），進 Git 作為備份 |
+| `data/` 其他 | 執行資料（不進 Git） |
 
 ## 每日排程
 ```sh
