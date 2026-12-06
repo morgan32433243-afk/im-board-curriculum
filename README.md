@@ -16,6 +16,7 @@ Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。�
 - [x] 2026-12-05 使用者確認收到 4 封；launchd `com.morgan.im-board-curriculum` 已載入，每天 06:00 執行（第一次：2026-12-06）
 - [x] 2026-12-06 第一次自動執行（pm007–pm010）：4 篇皆 submitted，使用者確認收信；launchd 環境寄信正常（`c07522b`）
 - [x] 2026-12-06 筆記資料夾改由清單科別決定（`curriculum_classify`）：pm010 肺動脈導管原被分到 critical_care → Unmapped，已移回 `1-Cardiology`；避免日後重症題（休克、敗血症、ARDS）落到 Unmapped
+- [x] 2026-12-06 模型升級（原專案 `158fb65`）：課表 Claude 題改 Opus、Codex 題改 gpt-6.2-sol＋reasoning medium；本專案程式不需改（沿用原專案 `_ENGINES`）。每題約 3–4 分鐘
 - [ ] Discord 每日摘要（選配）
 
 ## 已決定（2026-12-05，使用者）
