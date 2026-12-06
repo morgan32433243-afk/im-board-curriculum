@@ -10,11 +10,11 @@ Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。�
 - [x] 已有筆記的 18 題：輪到時改走原流程的 Pocket 補充（`pdf_supplement.supplement`，同一篇筆記、備份＋可 `#筆記復原`），頁碼用清單；引擎沿用原筆記的引擎；補充後也寄信（使用者決定每篇都寄）
 - [x] Obsidian 進度總表 `Medicine/Pocket 學習進度.md`（每次執行後更新；寄信失敗標 ⚠️，不自動重寄）
 - [x] 2026-12-05 整體演練（`daily --workdir`，暫存 vault、不寄信）：pm001 新筆記 132 秒、pm002 補充「胸悶評估」副本 115 秒（PDF 26–29 頁，多處引用）、進度表連結正確
-- [ ] 啟用排程：`launchd/com.morgan.im-board-curriculum.plist`（預設每天 06:00）待使用者確認時間後載入
+- [x] 啟用排程：`launchd/com.morgan.im-board-curriculum.plist`（每天 06:00，2026-12-05 載入）
 - [x] 2026-12-05 使用者決定演練的 pm001、pm002 直接採用為正式版（不補寄）；「胸悶評估」更新前備份在原專案 `data/hermes/manual_backups/20261205-curriculum-adopt/`；正式進度從 pm003 開始
 - [x] 2026-12-05 第一天手動執行（pm003–pm006）：4 篇寫入 `1-Cardiology`，寄信皆 submitted，Mail 寄件匣清空；進度 6/308
 - [x] 2026-12-05 使用者確認收到 4 封；launchd `com.morgan.im-board-curriculum` 已載入，每天 06:00 執行（第一次：2026-12-06）
-- [ ] launchd 環境下的 Mail.app 寄信需在第一次自動執行後核對
+- [x] 2026-12-06 第一次自動執行（pm007–pm010）：4 篇皆 submitted，使用者確認收信；launchd 環境寄信正常（`c07522b`）
 - [ ] Discord 每日摘要（選配）
 
 ## 已決定（2026-12-05，使用者）
