@@ -4,12 +4,13 @@ Pocket Medicine is the table of contents (data/verified.json, built from
 curriculum/diseases.yaml). Everything else is the unmodified workflow, called the same
 way its Discord route `_run_claude_dispatch` does: the same answer functions
 (`_claude_answer` / `_codex_answer`: clinical format and guideline web check), job
-store, Obsidian export (its own folder classification) and Mail hand-off. Nothing is
+store, Obsidian export and Mail hand-off. Nothing is
 sent to Discord.
 
 One substitution: the workflow's free-text Pocket search (`_pocket_context`) is
 replaced, in this process only, by the topic's verified chapter pages from the list,
-so a question like "STEMI" gets the ACS chapter rather than an ECG page.
+so a question like "STEMI" gets the ACS chapter rather than an ECG page. Likewise the
+note's folder comes from the list's section, not the keyword classifier.
 
 Trial usage (temporary data dir and vault, mail never sent):
   <hermes venv python> curriculum_runner.py trial pm007 --workdir <scratch dir> [--engine claude|codex]
@@ -119,6 +120,25 @@ def curriculum_pocket_context(plugin, item: dict):
     return context
 
 
+def curriculum_classify(item: dict):
+    """Drop-in for `medmail.obsidian.classify`: the list's section decides the folder
+    (e.g. a PA-catheter question would otherwise go to critical_care, which has no
+    numbered vault folder, i.e. Unmapped). Falls back to the workflow's own result."""
+    from medmail import obsidian
+
+    original = obsidian.classify
+    wanted = item["folder"].split("-", 1)[-1]  # "1-Cardiology" -> "Cardiology"
+
+    def classify(question, answer, specialties):
+        specialties = tuple(specialties)
+        result = original(question, answer, specialties)
+        for spec in specialties:
+            if spec.folder.rpartition("/")[2].casefold() == wanted.casefold():
+                return obsidian.Classification(spec.id, spec.folder, result.score, rule="curriculum")
+        return result
+    return classify
+
+
 def job_id_for(item: dict, prefix: str, kind: str = "curriculum") -> str:
     # Deterministic: the job store refuses a second job with the same id.
     return prefix + hashlib.sha256((kind + "\0" + item["id"]).encode()).hexdigest()[:32]
@@ -159,8 +179,14 @@ def ask(item: dict, engine: str, *, send_mail: bool, plugin=None) -> dict:
                            created_at=datetime.now(timezone.utc).isoformat(),
                            conversation=ConversationMetadata(platform="curriculum", conversation_id=item["id"]),
                            job_id=job_id))
-    note_status = plugin._export_obsidian(question=question, answer=note, job_id=job_id,
-                                          model=model_label, route=engine, store=store)
+    from medmail import obsidian
+    original_classify = obsidian.classify
+    obsidian.classify = curriculum_classify(item)
+    try:
+        note_status = plugin._export_obsidian(question=question, answer=note, job_id=job_id,
+                                              model=model_label, route=engine, store=store)
+    finally:
+        obsidian.classify = original_classify
     mail = "not_sent"
     if send_mail and plugin._auto_send_enabled():
         mail = _mail(plugin, store, job_id, "Medical answer: " + question)

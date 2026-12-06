@@ -106,5 +106,17 @@ class DailyTest(unittest.TestCase):
         self.assertTrue(r.question_for({"zh": "痛風", "en": "Gout"}).endswith("診斷及治療"))
 
 
+class FolderTest(unittest.TestCase):
+    def test_list_section_decides_folder(self):
+        from medmail import obsidian
+        specs = (obsidian.Specialty("cardiology", "Medicine/Cardiology", {"question": ("heart",)}),
+                 obsidian.Specialty("critical_care", "Medicine/Critical_Care", {"question": ("catheter",)}))
+        classify = r.curriculum_classify({"folder": "1-Cardiology"})
+        self.assertEqual(classify("PA catheter", "", specs).folder, "Medicine/Cardiology")
+        other = r.curriculum_classify({"folder": "9-Unknown"})
+        self.assertEqual(other("PA catheter", "", specs).folder,
+                         obsidian.classify("PA catheter", "", specs).folder)
+
+
 if __name__ == "__main__":
     unittest.main()
