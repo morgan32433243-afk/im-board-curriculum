@@ -28,6 +28,7 @@ import json
 import os
 import sys
 import sqlite3
+import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -383,7 +384,38 @@ def daily(count: int, dry_run: bool, workdir: Path | None = None) -> int:
         write_dashboard(items, state)
     except Exception as exc:
         print("dashboard failed", type(exc).__name__)
+    if workdir is None:
+        backup_progress([i["id"] for i in topics])
     return 1 if failures else 0
+
+
+def backup_progress(topic_ids: list[str]) -> str:
+    """Commit and push data/progress.json only (no note text: ids, job ids, times, mail
+    status). Fail-open: a backup problem is logged and never affects the run's result.
+    Other uncommitted files are left alone. User decision 2026-12-09."""
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True,
+                              text=True, timeout=120)
+    rel = STATE.relative_to(ROOT).as_posix() if ROOT in STATE.parents else None
+    if rel is None or not (ROOT / ".git").exists():
+        print("backup skipped (no repo)")
+        return "skipped"
+    try:
+        if not git("status", "--porcelain", "--", rel).stdout.strip():
+            print("backup: no change")
+            return "unchanged"
+        ids = topic_ids[0] + "–" + topic_ids[-1] if topic_ids else "-"
+        msg = f"progress: automatic run {datetime.now().strftime('%Y-%m-%d %H:%M')} ({ids})"
+        for args in (("add", "--", rel), ("commit", "-m", msg, "--", rel), ("push", "-q")):
+            res = git(*args)
+            if res.returncode != 0:
+                print("backup failed at git", args[0], (res.stderr or res.stdout).strip()[-200:])
+                return "failed"
+        print("backup pushed")
+        return "pushed"
+    except Exception as exc:
+        print("backup failed", type(exc).__name__)
+        return "failed"
 
 
 SECTION_ZH = {

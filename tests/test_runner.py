@@ -120,3 +120,48 @@ class FolderTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BackupTest(unittest.TestCase):
+    def setUp(self):
+        import subprocess
+        self.sp = subprocess
+        self.root = Path(tempfile.mkdtemp())
+        self.remote = Path(tempfile.mkdtemp())
+        run = lambda *a, cwd=self.root: subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True)
+        run("init", "-q", "--bare", cwd=self.remote)
+        run("init", "-q")
+        run("config", "user.email", "t@example.invalid"); run("config", "user.name", "t")
+        (self.root / "data").mkdir()
+        (self.root / "data" / "progress.json").write_text("{}\n")
+        (self.root / "other.txt").write_text("a\n")
+        run("add", "."); run("commit", "-qm", "init")
+        run("remote", "add", "origin", str(self.remote)); run("push", "-q", "-u", "origin", "HEAD")
+        self.patches = [mock.patch.object(r, "ROOT", self.root),
+                        mock.patch.object(r, "STATE", self.root / "data" / "progress.json")]
+        for p in self.patches:
+            p.start()
+        self.addCleanup(lambda: [p.stop() for p in self.patches])
+
+    def git(self, *a):
+        return self.sp.run(["git", "-C", str(self.root), *a], capture_output=True, text=True).stdout
+
+    def test_commits_only_progress_and_pushes(self):
+        (self.root / "data" / "progress.json").write_text('{"pm001": {}}\n')
+        (self.root / "other.txt").write_text("changed\n")
+        self.assertEqual(r.backup_progress(["pm001", "pm004"]), "pushed")
+        self.assertIn("(pm001–pm004)", self.git("log", "-1", "--format=%s"))
+        self.assertEqual(self.git("show", "--name-only", "--format=", "HEAD").split(), ["data/progress.json"])
+        self.assertIn("other.txt", self.git("status", "--porcelain"))  # left uncommitted
+        remote_head = self.sp.run(["git", "-C", str(self.remote), "rev-parse", "HEAD"], capture_output=True, text=True).stdout
+        self.assertEqual(self.git("rev-parse", "HEAD"), remote_head)
+
+    def test_no_change_and_push_failure_are_fail_open(self):
+        self.assertEqual(r.backup_progress(["pm001"]), "unchanged")
+        self.git("remote", "set-url", "origin", str(self.root / "missing"))
+        (self.root / "data" / "progress.json").write_text('{"x": 1}\n')
+        self.assertEqual(r.backup_progress(["pm001"]), "failed")
+
+    def test_no_repo_skips(self):
+        with mock.patch.object(r, "ROOT", Path(tempfile.mkdtemp())):
+            self.assertEqual(r.backup_progress([]), "skipped")

@@ -18,7 +18,7 @@ Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。�
 - [x] 2026-12-06 筆記資料夾改由清單科別決定（`curriculum_classify`）：pm010 肺動脈導管原被分到 critical_care → Unmapped，已移回 `1-Cardiology`；避免日後重症題（休克、敗血症、ARDS）落到 Unmapped
 - [x] 2026-12-06 模型升級（原專案 `158fb65`）：課表 Claude 題改 Opus、Codex 題改 gpt-6.2-sol＋reasoning medium；本專案程式不需改（沿用原專案 `_ENGINES`）。每題約 3–4 分鐘
 - [x] 2026-12-09 改為每天 8 題：launchd 06:00、12:00 各跑一次 `daily`（每次 4 題）；模型不變（Claude Opus、Codex gpt-6.2-sol＋medium，輪流）。依據：使用者 12/9 回報 Claude Pro 本週用量 3%（含 12/7–12/9 共 6 題 Opus）。`PER_DAY = 8` 用於 status／進度表預估天數；`data/.daily.lock` 避免兩次執行重疊
-- [ ] 進度自動備份：排程只寫本機 `data/progress.json`，不會自動 commit／push，需手動備份（使用者尚未決定是否自動化）
+- [x] 2026-12-09 進度自動備份（使用者決定）：每次正式執行後只 commit＋push `data/progress.json`（`backup_progress`，其他未提交檔案不動；無變更不 commit；失敗只記 `data/daily.log` 的 `backup failed`，不影響當次結果）。演練（`--workdir`）與 `--dry-run` 不備份。之前 12/7–12/9 因無自動備份而漏備，已手動補（`c7011ae`）
 - [ ] Discord 每日摘要（選配）
 
 ## 已決定（2026-12-05，使用者）
