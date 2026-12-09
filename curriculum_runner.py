@@ -14,7 +14,7 @@ note's folder comes from the list's section, not the keyword classifier.
 
 Trial usage (temporary data dir and vault, mail never sent):
   <hermes venv python> curriculum_runner.py trial pm007 --workdir <scratch dir> [--engine claude|codex]
-Daily usage (launchd): the next 4 topics in book order, real vault, mail every note:
+Daily usage (launchd, 06:00 and 12:00): the next 4 topics in book order, real vault, mail every note:
   <hermes venv python> curriculum_runner.py daily [--count 4] [--dry-run]
   <hermes venv python> curriculum_runner.py status
 """
@@ -38,6 +38,7 @@ REAL_VAULT = Path.home() / "Library/Mobile Documents/iCloud~md~obsidian/Document
 if str(WORKFLOW) not in sys.path:
     sys.path.insert(0, str(WORKFLOW))  # medmail package of the workflow
 STATE = ROOT / "data" / "progress.json"
+PER_DAY = 8  # launchd runs `daily` (4 topics) at 06:00 and 12:00 (user decision 2026-12-09)
 # Only these settings are taken from the gateway's env file; nothing else is read or logged.
 GATEWAY_ENV = Path.home() / ".hermes" / ".env"
 GATEWAY_KEYS = ("OBSIDIAN_VAULT_PATH", "MEDMAIL_AUTO_SEND", "MEDMAIL_CONFIG")
@@ -412,9 +413,9 @@ def write_dashboard(items: list[dict], state: dict) -> Path | None:
     done = sum(1 for i in items if state.get(i["id"], {}).get("status") == "done")
     left = len(items) - done
     lines = ["# Pocket Medicine 學習進度", "",
-             f"完成 **{done} / {len(items)}** 題；剩 {left} 題，約 {-(-left // 4)} 天。"
+             f"完成 **{done} / {len(items)}** 題；剩 {left} 題，約 {-(-left // PER_DAY)} 天（每天 {PER_DAY} 題）。"
              f"更新：{datetime.now().strftime('%Y-%m-%d %H:%M')}", "",
-             "✅ 完成　📝 已補充原筆記　❌ 失敗（隔天重試，最多 2 次）　⬜ 尚未開始",
+             "✅ 完成　📝 已補充原筆記　❌ 失敗（下一次執行重試，最多 2 次）　⬜ 尚未開始",
              "", "寄信失敗不會自動重寄（避免重複寄出），會標示 ⚠️。", ""]
     section = None
     for item in items:
@@ -446,7 +447,7 @@ def status() -> int:
     done = sum(1 for i in items if state.get(i["id"], {}).get("status") == "done")
     failed = [i["id"] for i in items if state.get(i["id"], {}).get("status") == "failed"]
     left = len(items) - done
-    print(f"done {done} / {len(items)}；剩 {left} 題，約 {-(-left // 4)} 天")
+    print(f"done {done} / {len(items)}；剩 {left} 題，約 {-(-left // PER_DAY)} 天（每天 {PER_DAY} 題）")
     if failed:
         print("failed:", ", ".join(failed))
     print("next:", "、".join(f"{i['id']} {i['zh']}" + ("（補充）" if i.get("existing_note") else "")

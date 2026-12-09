@@ -1,27 +1,29 @@
 # im-board-curriculum：Pocket Medicine 內科專科考試學習課表
 
-Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。每天依序提問 4 題，筆記完全由 `~/medical-answer-email-workflow` 的原流程產生（作答、指引查證、Pocket 自動搜尋、存檔、Obsidian 分類、寄信），本專案只負責出題（使用者決定 2026-12-05）。
+Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。每天依序提問 8 題（06:00、12:00 各 4 題；2026-12-09 起，原為每天 4 題），筆記完全由 `~/medical-answer-email-workflow` 的原流程產生（作答、指引查證、Pocket 自動搜尋、存檔、Obsidian 分類、寄信），本專案只負責出題（使用者決定 2026-12-05）。
 
 ## 目前進度
 - [x] 第一階段：從私有 Pocket 索引擷取章節、建立 308 題疾病清單並逐題驗證頁碼 → 待使用者審核 `curriculum/疾病清單審核.md`
 - [x] 清單審核：使用者 2026-12-05 決定不刪題
 - [x] 第二階段：試跑 1 題（pm007 STEMI，Claude，169 秒，暫存 vault、不寄信）→ 筆記寫入 `1-Cardiology`，格式同原流程；改用清單頁碼後重跑：Pocket 提供 PDF 47–54 頁並被引用（109 秒）
-- [x] 第三階段程式：`curriculum_runner.py daily`（書本順序、引擎依新筆記出題順序嚴格交替、失敗隔天重試同引擎、最多 2 次）、`status`；進度在 `data/progress.json`；單元測試 `tests/test_runner.py`
+- [x] 第三階段程式：`curriculum_runner.py daily`（書本順序、引擎依新筆記出題順序嚴格交替、失敗於下一次執行重試同引擎、最多 2 次）、`status`；進度在 `data/progress.json`；單元測試 `tests/test_runner.py`
 - [x] 已有筆記的 18 題：輪到時改走原流程的 Pocket 補充（`pdf_supplement.supplement`，同一篇筆記、備份＋可 `#筆記復原`），頁碼用清單；引擎沿用原筆記的引擎；補充後也寄信（使用者決定每篇都寄）
 - [x] Obsidian 進度總表 `Medicine/Pocket 學習進度.md`（每次執行後更新；寄信失敗標 ⚠️，不自動重寄）
 - [x] 2026-12-05 整體演練（`daily --workdir`，暫存 vault、不寄信）：pm001 新筆記 132 秒、pm002 補充「胸悶評估」副本 115 秒（PDF 26–29 頁，多處引用）、進度表連結正確
-- [x] 啟用排程：`launchd/com.morgan.im-board-curriculum.plist`（每天 06:00，2026-12-05 載入）
+- [x] 啟用排程：`launchd/com.morgan.im-board-curriculum.plist`（2026-12-05 載入每天 06:00；2026-12-09 加上 12:00）
 - [x] 2026-12-05 使用者決定演練的 pm001、pm002 直接採用為正式版（不補寄）；「胸悶評估」更新前備份在原專案 `data/hermes/manual_backups/20261205-curriculum-adopt/`；正式進度從 pm003 開始
 - [x] 2026-12-05 第一天手動執行（pm003–pm006）：4 篇寫入 `1-Cardiology`，寄信皆 submitted，Mail 寄件匣清空；進度 6/308
 - [x] 2026-12-05 使用者確認收到 4 封；launchd `com.morgan.im-board-curriculum` 已載入，每天 06:00 執行（第一次：2026-12-06）
 - [x] 2026-12-06 第一次自動執行（pm007–pm010）：4 篇皆 submitted，使用者確認收信；launchd 環境寄信正常（`c07522b`）
 - [x] 2026-12-06 筆記資料夾改由清單科別決定（`curriculum_classify`）：pm010 肺動脈導管原被分到 critical_care → Unmapped，已移回 `1-Cardiology`；避免日後重症題（休克、敗血症、ARDS）落到 Unmapped
 - [x] 2026-12-06 模型升級（原專案 `158fb65`）：課表 Claude 題改 Opus、Codex 題改 gpt-6.2-sol＋reasoning medium；本專案程式不需改（沿用原專案 `_ENGINES`）。每題約 3–4 分鐘
+- [x] 2026-12-09 改為每天 8 題：launchd 06:00、12:00 各跑一次 `daily`（每次 4 題）；模型不變（Claude Opus、Codex gpt-6.2-sol＋medium，輪流）。依據：使用者 12/9 回報 Claude Pro 本週用量 3%（含 12/7–12/9 共 6 題 Opus）。`PER_DAY = 8` 用於 status／進度表預估天數；`data/.daily.lock` 避免兩次執行重疊
+- [ ] 進度自動備份：排程只寫本機 `data/progress.json`，不會自動 commit／push，需手動備份（使用者尚未決定是否自動化）
 - [ ] Discord 每日摘要（選配）
 
 ## 已決定（2026-12-05，使用者）
 - 獨立新專案；課表細到約 300 個疾病；照書本順序一科一科來。
-- 每天 4 題、引擎輪流、每篇都寄信。
+- 每天 4 題、引擎輪流、每篇都寄信。（2026-12-09 使用者改為每天 8 題、分兩次跑。）
 - 接受每天把相關的數頁 Pocket Medicine 內容送到雲端模型。
 - 已有同主題筆記者補充原筆記，不另建新筆記（`curriculum/existing_notes.yaml`）。
 
@@ -42,7 +44,7 @@ Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。�
 
 ## 每日排程
 ```sh
-~/.hermes/hermes-agent/venv/bin/python curriculum_runner.py daily --dry-run   # 看下一批 4 題
+~/.hermes/hermes-agent/venv/bin/python curriculum_runner.py daily --dry-run   # 看下一批 4 題（一次執行的份量）
 ~/.hermes/hermes-agent/venv/bin/python curriculum_runner.py status            # 進度
 ~/.hermes/hermes-agent/venv/bin/python curriculum_runner.py daily --count 2 --workdir <暫存資料夾>   # 演練：不寫正式 vault、不寄信
 cp launchd/com.morgan.im-board-curriculum.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.morgan.im-board-curriculum.plist
