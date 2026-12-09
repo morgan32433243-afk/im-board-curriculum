@@ -30,6 +30,8 @@ import sys
 import sqlite3
 import subprocess
 import time
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -44,6 +46,10 @@ PER_DAY = 8  # launchd runs `daily` (4 topics) at 06:00 and 12:00 (user decision
 GATEWAY_ENV = Path.home() / ".hermes" / ".env"
 GATEWAY_KEYS = ("OBSIDIAN_VAULT_PATH", "MEDMAIL_AUTO_SEND", "MEDMAIL_CONFIG")
 MAX_ATTEMPTS = 2
+# Discord push after each real run: same channel as the ward health 05:00 report (user
+# decision 2026-12-09). Token read from the gateway env only at send time, never put in
+# os.environ (the answer engines are child processes).
+DISCORD_CHANNEL = "1485223898273550443"
 NON_DISEASE = ("判讀", "檢查", "評估", "鑑別", "總論", "攝影", "處置", "設定", "管理", "治療", "使用",
                "支持", "移植", "調節器", "導管", "脫離", "輸血", "副作用", "長期", "分類", "營養")
 MAX_POCKET_PAGES = 8
@@ -348,9 +354,17 @@ def daily(count: int, dry_run: bool, workdir: Path | None = None) -> int:
     else:
         if "OBSIDIAN_VAULT_PATH" not in load_gateway_env():
             print("gateway env missing OBSIDIAN_VAULT_PATH; refusing to run")
+            notify_discord(build_summary(items, state, topics, None, problem="找不到 Obsidian vault 設定"))
             return 1
         send_mail = True
-    plugin = load_plugin()
+    try:
+        plugin = load_plugin()
+    except Exception as exc:
+        print("plugin load failed", type(exc).__name__)
+        if workdir is None:
+            notify_discord(build_summary(items, state, topics, None,
+                                         problem=f"無法載入醫學問答流程（{type(exc).__name__}）"))
+        return 1
     failures = 0
     for item in topics:
         entry = state.setdefault(item["id"], {})
@@ -385,8 +399,110 @@ def daily(count: int, dry_run: bool, workdir: Path | None = None) -> int:
     except Exception as exc:
         print("dashboard failed", type(exc).__name__)
     if workdir is None:
-        backup_progress([i["id"] for i in topics])
+        backup = backup_progress([i["id"] for i in topics])
+        try:
+            notify_discord(build_summary(items, state, topics, backup))
+        except Exception as exc:  # the push never changes the run's result
+            print("discord failed", type(exc).__name__)
     return 1 if failures else 0
+
+
+def read_env_value(key: str, path: Path | None = None) -> str:
+    """One value from the gateway env file, returned only (not exported, not printed)."""
+    try:
+        lines = (path or GATEWAY_ENV).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return ""
+    for line in lines:
+        k, sep, value = line.removeprefix("export ").partition("=")
+        if sep and k.strip() == key:
+            return value.strip().strip("'\"")
+    return ""
+
+
+SECTION_SHORT = {"CARDIOLOGY": "心臟", "PULMONARY": "胸腔", "GASTROENTEROLOGY": "腸胃", "NEPHROLOGY": "腎臟",
+                 "HEMATOLOGY-ONCOLOGY": "血腫", "INFECTIOUS DISEASES": "感染", "ENDOCRINOLOGY": "內分泌",
+                 "RHEUMATOLOGY": "風濕", "NEUROLOGY": "神經", "CONSULTS": "會診"}
+MAIL_ZH = {"submitted": "已交給 Mail", "not_sent": "未寄", "failed": "⚠️ 寄信失敗"}
+OBSIDIAN_ZH = {"written": "已寫入", "updated": "已更新"}
+BACKUP_ZH = {"pushed": "✅ 已推送 GitHub", "unchanged": "➖ 無變更", "failed": "⚠️ 失敗（下次執行會一起補推）",
+             "skipped": "➖ 略過"}
+
+
+def build_summary(items: list[dict], state: dict, topics: list[dict], backup: str | None,
+                  problem: str | None = None) -> str:
+    """Discord text (< 2000 chars): overall and per-specialty progress, this run's topics
+    with note/mail status, next batch, backup status. Names and statuses only."""
+    now = datetime.now()
+    done = sum(1 for i in items if state.get(i["id"], {}).get("status") == "done")
+    left = len(items) - done
+    pct = done * 100 // len(items) if items else 0
+    lines = [f"📚 **Pocket 課表**｜{now.strftime('%Y-%m-%d %H:%M')}",
+             f"進度：**{done}/{len(items)}**（{pct}%）・剩 {left} 題，約 {-(-left // PER_DAY)} 天"]
+    if problem:
+        lines += ["", f"❌ **本次未執行**：{problem}"]
+    elif topics:
+        rows, ok = [], 0
+        for item in topics:
+            e = state.get(item["id"], {})
+            name = f"{item['id'][2:]} {item['zh']}"
+            engine = {"claude": "Claude", "codex": "Codex"}.get(e.get("engine", ""), e.get("engine", "?"))
+            if e.get("status") == "done":
+                ok += 1
+                mark = "📝" if e.get("mode") == "supplement" else "✅"
+                kind = "補充原筆記" if e.get("mode") == "supplement" else "新筆記"
+                secs = e.get("seconds")
+                took = f"｜{secs // 60}分{secs % 60:02d}秒" if isinstance(secs, int) else ""
+                mail = MAIL_ZH.get(e.get("mail", ""), e.get("mail", "?"))
+                obs = OBSIDIAN_ZH.get(e.get("obsidian", ""), e.get("obsidian", "?"))
+                rows.append(f"{mark} {name}｜{engine}｜{kind}｜Obsidian {obs}｜{mail}{took}")
+            else:
+                n = e.get("attempts", 0)
+                retry = "下次執行重試" if n < MAX_ATTEMPTS else "已達上限，跳過"
+                rows.append(f"❌ {name}｜{engine}｜失敗 {e.get('error', '?')}（第 {n} 次，{retry}）")
+        lines += ["", f"**本次 {len(topics)} 題**（成功 {ok}、失敗 {len(topics) - ok}）", *rows]
+    else:
+        lines += ["", "🎉 課表已全部跑完"]
+    sections: dict[str, list[int]] = {}
+    for item in items:
+        c = sections.setdefault(item.get("section", "?"), [0, 0])
+        c[1] += 1
+        c[0] += state.get(item["id"], {}).get("status") == "done"
+    lines += ["", "各科：" + "・".join(f"{SECTION_SHORT.get(k, k)} {d}/{t}" for k, (d, t) in sections.items())]
+    nxt = next_topics(items, state, 4)
+    if nxt:
+        lines.append("下一批：" + "、".join(f"{i['id'][2:]} {i['zh']}" + ("（補充）" if i.get("existing_note") else "")
+                                         for i in nxt))
+    if backup:
+        lines.append("進度備份：" + BACKUP_ZH.get(backup, backup))
+    text = "\n".join(lines)
+    return text if len(text) <= 1990 else text[:1980] + "\n…"
+
+
+def notify_discord(text: str) -> str:
+    """Post to DISCORD_CHANNEL with the Hermes bot token. Fail-open: logs a status word,
+    never the token or the response body."""
+    token = read_env_value("DISCORD_BOT_TOKEN")
+    if not token:
+        print("discord skipped (no token)")
+        return "skipped"
+    req = urllib.request.Request(
+        f"https://discord.com/api/v10/channels/{DISCORD_CHANNEL}/messages",
+        data=json.dumps({"content": text, "allowed_mentions": {"parse": []}}, ensure_ascii=False).encode("utf-8"),
+        method="POST",
+        headers={"Authorization": f"Bot {token}", "Content-Type": "application/json",
+                 "User-Agent": "im-board-curriculum/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            ok = resp.status in (200, 201)
+    except urllib.error.HTTPError as exc:
+        print("discord failed", exc.code)
+        return "failed"
+    except Exception as exc:
+        print("discord failed", type(exc).__name__)
+        return "failed"
+    print("discord sent" if ok else "discord failed")
+    return "sent" if ok else "failed"
 
 
 def backup_progress(topic_ids: list[str]) -> str:

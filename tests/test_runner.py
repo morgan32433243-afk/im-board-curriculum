@@ -165,3 +165,60 @@ class BackupTest(unittest.TestCase):
     def test_no_repo_skips(self):
         with mock.patch.object(r, "ROOT", Path(tempfile.mkdtemp())):
             self.assertEqual(r.backup_progress([]), "skipped")
+
+
+class SummaryAndDiscordTest(unittest.TestCase):
+    ITEMS = [dict(i, section="CARDIOLOGY" if n < 4 else "NEPHROLOGY") for n, i in enumerate(ITEMS)]
+
+    def test_summary_lists_status_progress_next_and_backup(self):
+        state = {"pm001": {"status": "done", "engine": "claude", "mode": "new", "mail": "submitted",
+                           "obsidian": "written", "seconds": 185},
+                 "pm002": {"status": "done", "engine": "codex", "mode": "supplement", "mail": "failed",
+                           "obsidian": "updated", "seconds": 61},
+                 "pm003": {"status": "failed", "engine": "codex", "error": "RuntimeError", "attempts": 1}}
+        text = r.build_summary(self.ITEMS, state, self.ITEMS[:3], "pushed")
+        self.assertIn("**2/6**（33%）", text)
+        self.assertIn("✅ 001 甲病｜Claude｜新筆記｜Obsidian 已寫入｜已交給 Mail｜3分05秒", text)
+        self.assertIn("📝 002 乙病｜Codex｜補充原筆記｜Obsidian 已更新｜⚠️ 寄信失敗｜1分01秒", text)
+        self.assertIn("❌ 003 丙病｜Codex｜失敗 RuntimeError（第 1 次，下次執行重試）", text)
+        self.assertIn("成功 2、失敗 1", text)
+        self.assertIn("各科：心臟 2/4・腎臟 0/2", text)
+        self.assertIn("下一批：003 丙病、004 丁病、005 戊病、006 己病", text)
+        self.assertIn("進度備份：✅ 已推送 GitHub", text)
+        self.assertLess(len(text), 2000)
+
+    def test_summary_problem(self):
+        text = r.build_summary(self.ITEMS, {}, self.ITEMS[:4], None, problem="X")
+        self.assertIn("❌ **本次未執行**：X", text)
+        self.assertNotIn("進度備份", text)
+
+    def test_notify_posts_without_mentions_and_fail_open(self):
+        env = Path(tempfile.mkdtemp()) / ".env"
+        env.write_text("OTHER=1\nDISCORD_BOT_TOKEN='tok123'\n")
+        sent = {}
+
+        class Resp:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        def fake_urlopen(req, timeout):
+            sent.update(url=req.full_url, auth=req.get_header("Authorization"), body=json.loads(req.data))
+            return Resp()
+        with mock.patch.object(r, "GATEWAY_ENV", env), mock.patch.object(r.urllib.request, "urlopen", fake_urlopen):
+            self.assertEqual(r.notify_discord("hi"), "sent")
+        self.assertTrue(sent["url"].endswith(f"/channels/{r.DISCORD_CHANNEL}/messages"))
+        self.assertEqual(sent["auth"], "Bot tok123")
+        self.assertEqual(sent["body"], {"content": "hi", "allowed_mentions": {"parse": []}})
+
+        def boom(req, timeout):
+            raise OSError("down")
+        with mock.patch.object(r, "GATEWAY_ENV", env), mock.patch.object(r.urllib.request, "urlopen", boom):
+            self.assertEqual(r.notify_discord("hi"), "failed")
+        with mock.patch.object(r, "GATEWAY_ENV", Path(tempfile.mkdtemp()) / "none"):
+            self.assertEqual(r.notify_discord("hi"), "skipped")
+
+    def test_daily_never_reaches_network_in_tests(self):
+        # DailyTest's env has no token, so a real run path skips the push.
+        with mock.patch.object(r, "GATEWAY_ENV", Path(tempfile.mkdtemp()) / ".env"):
+            self.assertEqual(r.notify_discord("x"), "skipped")
