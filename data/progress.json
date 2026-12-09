@@ -110,5 +110,137 @@
   "mail": "submitted",
   "obsidian": "written",
   "seconds": 145
+ },
+ "pm011": {
+  "attempts": 1,
+  "last_try": "2026-12-07T06:00:03",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-cba760e6b3372c3413edb2af55f87f46",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 159
+ },
+ "pm012": {
+  "attempts": 1,
+  "last_try": "2026-12-07T06:02:43",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-ec0ac31a568055241d54b0621e91ba12",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 241
+ },
+ "pm013": {
+  "attempts": 1,
+  "last_try": "2026-12-07T06:06:44",
+  "mode": "supplement",
+  "status": "done",
+  "job_id": "claude-cb97fb4cb8d9ba3fccd875472d28d54f",
+  "engine": "claude",
+  "mail": "submitted",
+  "obsidian": "updated",
+  "seconds": 206
+ },
+ "pm014": {
+  "attempts": 1,
+  "last_try": "2026-12-07T06:10:11",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-b4905da3945707f4bdac9ce6118882c8",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 160
+ },
+ "pm015": {
+  "attempts": 1,
+  "last_try": "2026-12-08T06:00:03",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-df3683f1bd6eac55e8ea1514ac6c87a7",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 205
+ },
+ "pm016": {
+  "attempts": 1,
+  "last_try": "2026-12-08T06:03:29",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-262d295aec503d00aa75b839d1000088",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 166
+ },
+ "pm017": {
+  "attempts": 1,
+  "last_try": "2026-12-08T06:06:16",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-0ff06506ed52201fbcf1cf4200f63dd3",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 198
+ },
+ "pm018": {
+  "attempts": 1,
+  "last_try": "2026-12-08T06:09:35",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-d8a442b4655e72e16b5e96efe599661c",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 166
+ },
+ "pm019": {
+  "attempts": 1,
+  "last_try": "2026-12-09T06:00:05",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-b728b61942ece7acfd3f75494ede5a06",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 173
+ },
+ "pm020": {
+  "attempts": 1,
+  "last_try": "2026-12-09T06:02:59",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-d2ba21afb77146fdba7f5c6e9d1f4f67",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 188
+ },
+ "pm021": {
+  "attempts": 1,
+  "last_try": "2026-12-09T06:06:07",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-148eeca79f7e24a7fd2cd4de154a6fdd",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 143
+ },
+ "pm022": {
+  "attempts": 1,
+  "last_try": "2026-12-09T06:08:31",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-37dcdaa6d822676d03d21eb6b88bf793",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 164
  }
 }
