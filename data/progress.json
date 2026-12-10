@@ -286,5 +286,49 @@
   "mail": "submitted",
   "obsidian": "written",
   "seconds": 215
+ },
+ "pm027": {
+  "attempts": 1,
+  "last_try": "2026-12-10T12:00:04",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-1dea8614ec400b887a94257f060233e6",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 228
+ },
+ "pm028": {
+  "attempts": 1,
+  "last_try": "2026-12-10T12:03:53",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-fcdce098d18218b218342c5c8c416bbf",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 136
+ },
+ "pm029": {
+  "attempts": 1,
+  "last_try": "2026-12-10T12:06:09",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-e39b071d9357428713725f6bd65d0b58",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 181
+ },
+ "pm030": {
+  "attempts": 1,
+  "last_try": "2026-12-10T12:09:10",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-73e39b4518a332e22bab9e6744b55cca",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 227
  }
 }
