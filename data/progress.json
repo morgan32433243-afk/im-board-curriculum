@@ -1243,5 +1243,37 @@
   "mail": "submitted",
   "obsidian": "written",
   "seconds": 148
+ },
+ "pm114": {
+  "attempts": 1,
+  "last_try": "2026-12-21T12:00:05",
+  "engine": "claude",
+  "mode": "new",
+  "status": "failed",
+  "error": "RuntimeError"
+ },
+ "pm115": {
+  "attempts": 1,
+  "last_try": "2026-12-21T12:07:36",
+  "engine": "codex",
+  "mode": "new",
+  "status": "failed",
+  "error": "RuntimeError"
+ },
+ "pm116": {
+  "attempts": 1,
+  "last_try": "2026-12-21T12:11:19",
+  "engine": "claude",
+  "mode": "new",
+  "status": "failed",
+  "error": "RuntimeError"
+ },
+ "pm117": {
+  "attempts": 1,
+  "last_try": "2026-12-21T12:19:24",
+  "engine": "codex",
+  "mode": "new",
+  "status": "failed",
+  "error": "RuntimeError"
  }
 }
