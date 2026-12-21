@@ -1245,35 +1245,47 @@
   "seconds": 148
  },
  "pm114": {
-  "attempts": 1,
-  "last_try": "2026-12-21T12:00:05",
+  "attempts": 2,
+  "last_try": "2026-12-22T06:00:04",
   "engine": "claude",
   "mode": "new",
-  "status": "failed",
-  "error": "RuntimeError"
+  "status": "done",
+  "job_id": "claude-dfc61ce895edc91906fecc5ceaaf6c3e",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 227
  },
  "pm115": {
-  "attempts": 1,
-  "last_try": "2026-12-21T12:07:36",
+  "attempts": 2,
+  "last_try": "2026-12-22T06:03:51",
   "engine": "codex",
   "mode": "new",
-  "status": "failed",
-  "error": "RuntimeError"
+  "status": "done",
+  "job_id": "codex-4fa73286b4e5dc9c80b5fe608d01e2fe",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 128
  },
  "pm116": {
-  "attempts": 1,
-  "last_try": "2026-12-21T12:11:19",
+  "attempts": 2,
+  "last_try": "2026-12-22T06:05:59",
   "engine": "claude",
   "mode": "new",
-  "status": "failed",
-  "error": "RuntimeError"
+  "status": "done",
+  "job_id": "claude-7492c365cae3bf61b81a438bfce14d24",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 209
  },
  "pm117": {
-  "attempts": 1,
-  "last_try": "2026-12-21T12:19:24",
+  "attempts": 2,
+  "last_try": "2026-12-22T06:09:29",
   "engine": "codex",
   "mode": "new",
-  "status": "failed",
-  "error": "RuntimeError"
+  "status": "done",
+  "job_id": "codex-9a2b29aad445a5a01bf57b3df36719c0",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 156
  }
 }
