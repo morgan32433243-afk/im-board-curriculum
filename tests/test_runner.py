@@ -101,6 +101,15 @@ class DailyTest(unittest.TestCase):
             self.assertEqual(r.daily(2, False), 1)
         self.assertEqual(self.calls, [])
 
+    def test_existing_job_requires_review_instead_of_completion(self):
+        with mock.patch.object(r, "ask", side_effect=FileExistsError()), \
+             mock.patch.object(r, "write_dashboard", lambda *a: None):
+            self.assertEqual(r.daily(1, False), 1)
+        entry = json.loads((self.tmp / "progress.json").read_text())["pm001"]
+        self.assertEqual(entry["status"], "failed")
+        self.assertEqual(entry["error"], "existing_job_needs_review")
+        self.assertEqual(entry["attempts"], r.MAX_ATTEMPTS)
+
     def test_question_wording(self):
         self.assertTrue(r.question_for({"zh": "心電圖判讀", "en": "ECG"}).endswith("重點整理"))
         self.assertTrue(r.question_for({"zh": "痛風", "en": "Gout"}).endswith("診斷及治療"))
@@ -161,6 +170,11 @@ class BackupTest(unittest.TestCase):
         self.git("remote", "set-url", "origin", str(self.root / "missing"))
         (self.root / "data" / "progress.json").write_text('{"x": 1}\n')
         self.assertEqual(r.backup_progress(["pm001"]), "failed")
+        self.git("remote", "set-url", "origin", str(self.remote))
+        self.assertEqual(r.backup_progress([]), "pushed")
+        self.assertEqual(self.git("rev-parse", "HEAD"),
+                         self.sp.run(["git", "-C", str(self.remote), "rev-parse", "HEAD"],
+                                     capture_output=True, text=True).stdout)
 
     def test_no_repo_skips(self):
         with mock.patch.object(r, "ROOT", Path(tempfile.mkdtemp())):
@@ -191,6 +205,12 @@ class SummaryAndDiscordTest(unittest.TestCase):
         text = r.build_summary(self.ITEMS, {}, self.ITEMS[:4], None, problem="X")
         self.assertIn("❌ **本次未執行**：X", text)
         self.assertNotIn("進度備份", text)
+
+    def test_exhausted_failure_remains_visible_in_later_summary(self):
+        state = {"pm001": {"status": "failed", "attempts": 2, "error": "RuntimeError"}}
+        text = r.build_summary(self.ITEMS, state, self.ITEMS[1:2], None)
+        self.assertIn("待人工處理（已停止自動重試）：pm001 甲病", text)
+        self.assertNotIn("課表已全部跑完", r.build_summary(self.ITEMS, state, [], None))
 
     def test_notify_posts_without_mentions_and_fail_open(self):
         env = Path(tempfile.mkdtemp()) / ".env"

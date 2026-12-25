@@ -326,16 +326,20 @@ def scratch_env(work: Path, copy_notes: tuple[str, ...] = ()) -> Path:
 
 def daily(count: int, dry_run: bool, workdir: Path | None = None) -> int:
     """workdir: rehearsal in a scratch vault/data dir with its own progress file; no mail."""
+    (ROOT / "data").mkdir(exist_ok=True)
+    with open(ROOT / "data" / ".daily.lock", "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print("another daily run is in progress")
+            return 1
+        return _daily_locked(count, dry_run, workdir)
+
+
+def _daily_locked(count: int, dry_run: bool, workdir: Path | None) -> int:
     global STATE
     if workdir is not None:
         STATE = workdir.resolve() / "progress.json"
-    (ROOT / "data").mkdir(exist_ok=True)
-    lock = open(ROOT / "data" / ".daily.lock", "w")
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        print("another daily run is in progress")
-        return 1
     state = load_state()
     items = load_items()
     topics = next_topics(items, state, count)
@@ -387,8 +391,9 @@ def daily(count: int, dry_run: bool, workdir: Path | None = None) -> int:
             print(item["id"], "done", result["mode"], result["engine"], "mail=" + result["mail"],
                   "obsidian=" + result["obsidian"])
         except FileExistsError:
-            entry.update(status="done", note="job already existed")
-            print(item["id"], "done (job already existed)")
+            failures += 1
+            entry.update(status="failed", error="existing_job_needs_review", attempts=MAX_ATTEMPTS)
+            print(item["id"], "failed existing_job_needs_review")
         except Exception as exc:
             failures += 1
             entry.update(status="failed", error=getattr(exc, "code", None) or type(exc).__name__)
@@ -462,7 +467,13 @@ def build_summary(items: list[dict], state: dict, topics: list[dict], backup: st
                 rows.append(f"❌ {name}｜{engine}｜失敗 {e.get('error', '?')}（第 {n} 次，{retry}）")
         lines += ["", f"**本次 {len(topics)} 題**（成功 {ok}、失敗 {len(topics) - ok}）", *rows]
     else:
-        lines += ["", "🎉 課表已全部跑完"]
+        lines += ["", "🎉 課表已全部跑完" if done == len(items) else "⚠️ 沒有可自動執行的題目"]
+    exhausted = [i for i in items if state.get(i["id"], {}).get("status") == "failed"
+                 and state[i["id"]].get("attempts", 0) >= MAX_ATTEMPTS]
+    if exhausted:
+        names = "、".join(f"{i['id']} {i['zh']}" for i in exhausted[:8])
+        suffix = f" 等共 {len(exhausted)} 題" if len(exhausted) > 8 else ""
+        lines += ["", f"⚠️ 待人工處理（已停止自動重試）：{names}{suffix}"]
     sections: dict[str, list[int]] = {}
     for item in items:
         c = sections.setdefault(item.get("section", "?"), [0, 0])
@@ -517,9 +528,24 @@ def backup_progress(topic_ids: list[str]) -> str:
         print("backup skipped (no repo)")
         return "skipped"
     try:
-        if not git("status", "--porcelain", "--", rel).stdout.strip():
-            print("backup: no change")
-            return "unchanged"
+        status = git("status", "--porcelain", "--", rel)
+        if status.returncode:
+            print("backup failed at git status")
+            return "failed"
+        if not status.stdout.strip():
+            ahead = git("rev-list", "--count", "@{upstream}..HEAD")
+            if ahead.returncode:
+                print("backup failed: cannot check upstream")
+                return "failed"
+            if int(ahead.stdout.strip()) == 0:
+                print("backup: no change")
+                return "unchanged"
+            pushed = git("push", "-q")
+            if pushed.returncode:
+                print("backup failed at git push")
+                return "failed"
+            print("backup pushed")
+            return "pushed"
         ids = topic_ids[0] + "–" + topic_ids[-1] if topic_ids else "-"
         msg = f"progress: automatic run {datetime.now().strftime('%Y-%m-%d %H:%M')} ({ids})"
         for args in (("add", "--", rel), ("commit", "-m", msg, "--", rel), ("push", "-q")):
