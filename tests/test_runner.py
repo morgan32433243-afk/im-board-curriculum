@@ -42,6 +42,7 @@ class DailyTest(unittest.TestCase):
                         mock.patch.object(r, "load_items", lambda: ITEMS),
                         mock.patch.object(r, "load_plugin", lambda: object()),
                         mock.patch.object(r, "usage_text", lambda: ""),
+                        mock.patch.object(r, "five_hour_left", lambda: {}),
                         mock.patch.dict(os.environ, {}, clear=False)]
         for p in self.patches:
             p.start()
@@ -94,6 +95,30 @@ class DailyTest(unittest.TestCase):
         state = json.loads((self.tmp / "progress.json").read_text())
         self.assertEqual(state["pm001"]["status"], "failed")
         self.assertEqual(state["pm001"]["attempts"], 2)
+
+    def run_with(self, **patches):
+        sent = []
+        with mock.patch.object(r, "supplement_existing", self.fake_supplement()), \
+             mock.patch.object(r, "write_dashboard", lambda *a: None), \
+             mock.patch.object(r, "notify_discord", sent.append), \
+             mock.patch.multiple(r, **patches):
+            r.daily(6, False)
+        return json.loads((self.tmp / "progress.json").read_text()), sent[0]
+
+    def test_low_quota_leaves_rest_untouched(self):
+        left = iter([{"Claude": 30, "Codex": 90}, {"Claude": 29, "Codex": 90}])
+        state, text = self.run_with(ask=self.fake_ask(), five_hour_left=lambda: next(left))
+        self.assertEqual(list(state), ["pm001"])
+        self.assertIn("5 小時額度偏低（Claude 剩 29%）；未執行的 5 題留到下一次", text)
+
+    def test_engine_streak_stops_and_keeps_retries(self):
+        # Codex fails pm003 and pm005; Claude succeeding in between does not hide the streak.
+        state, text = self.run_with(ask=self.fake_ask(fail={"pm003", "pm005"}))
+        self.assertEqual([c[0] for c in self.calls], ["pm001", "pm002", "pm003", "pm004", "pm005"])
+        self.assertEqual((state["pm003"]["attempts"], state["pm005"]["attempts"]), (0, 0))
+        self.assertNotIn("pm006", state)
+        self.assertIn("Codex 連續失敗 2 題", text)
+        self.assertIn("未執行的 1 題留到下一次", text)
 
     def test_refuses_without_vault_setting(self):
         (self.tmp / ".env").write_text("MEDMAIL_AUTO_SEND=1\n")
@@ -193,8 +218,8 @@ class SummaryAndDiscordTest(unittest.TestCase):
                  "pm003": {"status": "failed", "engine": "codex", "error": "RuntimeError", "attempts": 1}}
         text = r.build_summary(self.ITEMS, state, self.ITEMS[:3], "pushed")
         self.assertIn("**2/6**（33%）", text)
-        self.assertIn("✅ 001 甲病｜Claude｜新筆記｜Obsidian 已寫入｜已交給 Mail｜3分05秒", text)
-        self.assertIn("📝 002 乙病｜Codex｜補充原筆記｜Obsidian 已更新｜⚠️ 寄信失敗｜1分01秒", text)
+        self.assertIn("✅ 001 甲病｜Claude｜3分05秒\n", text)
+        self.assertIn("📝 002 乙病｜Codex｜1分01秒｜⚠️ 寄信失敗", text)
         self.assertIn("❌ 003 丙病｜Codex｜失敗 RuntimeError（第 1 次，下次執行重試）", text)
         self.assertIn("成功 2、失敗 1", text)
         self.assertIn("各科：心臟 2/4・腎臟 0/2", text)

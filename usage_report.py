@@ -24,8 +24,15 @@ LOW = 20  # percent left that gets a warning mark
 CLAUDE_LINE = re.compile(r"^Current (session|week)(?: \(([^)]*)\))?: (\d+(?:\.\d+)?)% used(.*)$", re.M)
 
 
-def _row(label: str, used: float, reset: str) -> str:
-    left = max(0, min(100, round(100 - used)))
+Row = tuple[str, int, str]  # window label, percent left, reset time
+
+
+def _row(label: str, used: float, reset: str) -> Row:
+    return label, max(0, min(100, round(100 - used))), reset
+
+
+def _format(row: Row) -> str:
+    label, left, reset = row
     return f"{'⚠️ ' if left <= LOW else ''}{label}剩 **{left}%**" + (f"（{reset} 重置）" if reset else "")
 
 
@@ -43,7 +50,7 @@ def _claude_reset(tail: str) -> str:
     return f"{months.index(m[1]) + 1}/{int(m[2])} {hour:02d}:{int(m[4] or 0):02d}"
 
 
-def parse_claude(text: str) -> list[str]:
+def parse_claude(text: str) -> list[Row]:
     rows = []
     for kind, scope, used, tail in CLAUDE_LINE.findall(text):
         label = "5 小時" if kind == "session" else "本週"
@@ -53,7 +60,7 @@ def parse_claude(text: str) -> list[str]:
     return rows
 
 
-def parse_codex(result: dict) -> list[str]:
+def parse_codex(result: dict) -> list[Row]:
     rows = []
     limits = result.get("rateLimits") or {}
     for key in ("primary", "secondary"):
@@ -69,7 +76,7 @@ def parse_codex(result: dict) -> list[str]:
     return rows
 
 
-def read_claude() -> list[str]:
+def read_claude() -> list[Row]:
     res = subprocess.run([CLAUDE_BIN, "-p", "/usage", "--output-format", "json",
                           "--no-session-persistence", "--safe-mode", "--strict-mcp-config"],
                          stdin=subprocess.DEVNULL, capture_output=True, text=True,
@@ -77,7 +84,7 @@ def read_claude() -> list[str]:
     return parse_claude(json.loads(res.stdout).get("result") or "")
 
 
-def read_codex() -> list[str]:
+def read_codex() -> list[Row]:
     proc = subprocess.Popen([CODEX_BIN, "app-server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.DEVNULL, text=True, cwd="/private/tmp")
     timer = threading.Timer(TIMEOUT, proc.kill)  # ends the read loop below if it hangs
@@ -103,16 +110,27 @@ def read_codex() -> list[str]:
         proc.communicate()
 
 
-def usage_text() -> str:
-    lines = ["🔋 **剩餘額度**"]
+def read_all() -> dict[str, list[Row]]:
+    out = {}
     for name, read in (("Claude", read_claude), ("Codex", read_codex)):
         try:
-            rows = read()
+            out[name] = read()
         except Exception as exc:
             print("usage failed", name, type(exc).__name__)
-            rows = []
-        lines.append(f"{name}：" + ("・".join(rows) or "⚠️ 讀不到（可能需要重新登入）"))
+            out[name] = []
+    return out
+
+
+def usage_text() -> str:
+    lines = ["🔋 **剩餘額度**"]
+    for name, rows in read_all().items():
+        lines.append(f"{name}：" + ("・".join(map(_format, rows)) or "⚠️ 讀不到（可能需要重新登入）"))
     return "\n".join(lines)
+
+
+def five_hour_left() -> dict[str, int]:
+    """Percent left in each 5-hour window; an unreadable side is simply absent."""
+    return {name: left for name, rows in read_all().items() for label, left, _ in rows if label == "5 小時"}
 
 
 if __name__ == "__main__":

@@ -14,8 +14,8 @@ note's folder comes from the list's section, not the keyword classifier.
 
 Trial usage (temporary data dir and vault, mail never sent):
   <hermes venv python> curriculum_runner.py trial pm007 --workdir <scratch dir> [--engine claude|codex]
-Daily usage (launchd, 06:00 and 12:00): the next 4 topics in book order, real vault, mail every note:
-  <hermes venv python> curriculum_runner.py daily [--count 4] [--dry-run]
+Daily usage (launchd, 06:00 and 12:00): the next 16 topics in book order, real vault, mail every note:
+  <hermes venv python> curriculum_runner.py daily [--count 16] [--dry-run]
   <hermes venv python> curriculum_runner.py status
 """
 from __future__ import annotations
@@ -35,7 +35,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-from usage_report import usage_text
+from usage_report import five_hour_left, usage_text
 
 ROOT = Path(__file__).resolve().parent
 WORKFLOW = Path.home() / "medical-answer-email-workflow"
@@ -43,7 +43,10 @@ REAL_VAULT = Path.home() / "Library/Mobile Documents/iCloud~md~obsidian/Document
 if str(WORKFLOW) not in sys.path:
     sys.path.insert(0, str(WORKFLOW))  # medmail package of the workflow
 STATE = ROOT / "data" / "progress.json"
-PER_DAY = 8  # launchd runs `daily` (4 topics) at 06:00 and 12:00 (user decision 2026-12-09)
+PER_RUN = 16  # launchd runs `daily` at 06:00 and 12:00 (user decision 2026-12-30)
+PER_DAY = 2 * PER_RUN
+MIN_QUOTA_LEFT = 30  # percent of either 5-hour window; below it the rest waits for the next run
+MAX_ENGINE_STREAK = 2  # consecutive failures of one engine that end the run
 # Only these settings are taken from the gateway's env file; nothing else is read or logged.
 GATEWAY_ENV = Path.home() / ".hermes" / ".env"
 GATEWAY_KEYS = ("OBSIDIAN_VAULT_PATH", "MEDMAIL_AUTO_SEND", "MEDMAIL_CONFIG")
@@ -372,7 +375,15 @@ def _daily_locked(count: int, dry_run: bool, workdir: Path | None) -> int:
                                          problem=f"無法載入醫學問答流程（{type(exc).__name__}）"))
         return 1
     failures = 0
+    attempted: list[dict] = []
+    streak: dict[str, list[dict]] = {}  # engine -> entries of its current run of failures
+    stopped = ""
     for item in topics:
+        low = {k: v for k, v in five_hour_left().items() if v < MIN_QUOTA_LEFT}
+        if low:
+            stopped = "5 小時額度偏低（" + "、".join(f"{k} 剩 {v}%" for k, v in low.items()) + "）"
+            break
+        attempted.append(item)
         entry = state.setdefault(item["id"], {})
         entry["attempts"] = entry.get("attempts", 0) + 1
         entry["last_try"] = datetime.now().isoformat(timespec="seconds")
@@ -390,6 +401,7 @@ def _daily_locked(count: int, dry_run: bool, workdir: Path | None) -> int:
             entry.update(status="done", job_id=result["job_id"], engine=result["engine"],
                          mail=result["mail"], obsidian=result["obsidian"], seconds=result["seconds"])
             entry.pop("error", None)
+            streak.pop(entry["engine"], None)
             print(item["id"], "done", result["mode"], result["engine"], "mail=" + result["mail"],
                   "obsidian=" + result["obsidian"])
         except FileExistsError:
@@ -400,15 +412,29 @@ def _daily_locked(count: int, dry_run: bool, workdir: Path | None) -> int:
             failures += 1
             entry.update(status="failed", error=getattr(exc, "code", None) or type(exc).__name__)
             print(item["id"], "failed", entry["error"])
+            engine = entry.get("engine") or "note"
+            failed = streak.setdefault(engine, [])
+            failed.append(entry)
+            if len(failed) >= MAX_ENGINE_STREAK:
+                # Login or quota trouble rather than the topics: do not use up their retries.
+                for e in failed:
+                    e["attempts"] -= 1
+                name = {"claude": "Claude", "codex": "Codex"}.get(engine, "補充筆記")
+                stopped = f"{name} 連續失敗 {len(failed)} 題，請檢查登入或額度（這幾題不計失敗次數）"
         save_state(state)
+        if stopped:
+            break
+    if stopped:
+        print("stopped early:", len(topics) - len(attempted), "topics left for the next run")
+        stopped += f"；未執行的 {len(topics) - len(attempted)} 題留到下一次"
     try:
         write_dashboard(items, state)
     except Exception as exc:
         print("dashboard failed", type(exc).__name__)
     if workdir is None:
-        backup = backup_progress([i["id"] for i in topics])
+        backup = backup_progress([i["id"] for i in attempted])
         try:
-            notify_discord(build_summary(items, state, topics, backup, usage=usage_text()))
+            notify_discord(build_summary(items, state, attempted, backup, usage=usage_text(), stopped=stopped))
         except Exception as exc:  # the push never changes the run's result
             print("discord failed", type(exc).__name__)
     return 1 if failures else 0
@@ -437,7 +463,8 @@ BACKUP_ZH = {"pushed": "✅ 已推送 GitHub", "unchanged": "➖ 無變更", "fa
 
 
 def build_summary(items: list[dict], state: dict, topics: list[dict], backup: str | None,
-                  problem: str | None = None, usage: str = "") -> str:
+                  problem: str | None = None, usage: str = "",
+                  stopped: str = "") -> str:
     """Discord text (< 2000 chars): overall and per-specialty progress, this run's topics
     with note/mail status, next batch, backup status, remaining quota. Names and statuses only."""
     now = datetime.now()
@@ -457,19 +484,26 @@ def build_summary(items: list[dict], state: dict, topics: list[dict], backup: st
             if e.get("status") == "done":
                 ok += 1
                 mark = "📝" if e.get("mode") == "supplement" else "✅"
-                kind = "補充原筆記" if e.get("mode") == "supplement" else "新筆記"
                 secs = e.get("seconds")
                 took = f"｜{secs // 60}分{secs % 60:02d}秒" if isinstance(secs, int) else ""
-                mail = MAIL_ZH.get(e.get("mail", ""), e.get("mail", "?"))
-                obs = OBSIDIAN_ZH.get(e.get("obsidian", ""), e.get("obsidian", "?"))
-                rows.append(f"{mark} {name}｜{engine}｜{kind}｜Obsidian {obs}｜{mail}{took}")
+                # 16 rows must fit one message: note and mail status only when not normal.
+                odd = ""
+                if e.get("obsidian") not in OBSIDIAN_ZH:
+                    odd += f"｜⚠️ Obsidian {e.get('obsidian', '?')}"
+                if e.get("mail") != "submitted":
+                    odd += "｜" + MAIL_ZH.get(e.get("mail", ""), f"⚠️ 寄信 {e.get('mail', '?')}")
+                rows.append(f"{mark} {name}｜{engine}{took}{odd}")
             else:
                 n = e.get("attempts", 0)
                 retry = "下次執行重試" if n < MAX_ATTEMPTS else "已達上限，跳過"
                 rows.append(f"❌ {name}｜{engine}｜失敗 {e.get('error', '?')}（第 {n} 次，{retry}）")
         lines += ["", f"**本次 {len(topics)} 題**（成功 {ok}、失敗 {len(topics) - ok}）", *rows]
-    else:
+        if ok:
+            lines.append("（✅ 新筆記、📝 補充原筆記；未另註明者均已存入 Obsidian 並交給 Mail）")
+    elif not stopped:
         lines += ["", "🎉 課表已全部跑完" if done == len(items) else "⚠️ 沒有可自動執行的題目"]
+    if stopped:
+        lines += ["", f"⏸️ **提前停止**：{stopped}"]
     exhausted = [i for i in items if state.get(i["id"], {}).get("status") == "failed"
                  and state[i["id"]].get("attempts", 0) >= MAX_ATTEMPTS]
     if exhausted:
@@ -641,7 +675,7 @@ def main(argv=None) -> int:
     trial.add_argument("--workdir", required=True, type=Path)
     trial.add_argument("--engine", choices=("claude", "codex"))
     run = sub.add_parser("daily", help="next topics in book order; real vault; mails every note")
-    run.add_argument("--count", type=int, default=4)
+    run.add_argument("--count", type=int, default=PER_RUN)
     run.add_argument("--dry-run", action="store_true")
     run.add_argument("--workdir", type=Path, help="rehearsal: scratch vault/data/progress, no mail")
     sub.add_parser("status")
