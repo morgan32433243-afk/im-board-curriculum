@@ -35,6 +35,8 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+from usage_report import usage_text
+
 ROOT = Path(__file__).resolve().parent
 WORKFLOW = Path.home() / "medical-answer-email-workflow"
 REAL_VAULT = Path.home() / "Library/Mobile Documents/iCloud~md~obsidian/Documents"
@@ -406,7 +408,7 @@ def _daily_locked(count: int, dry_run: bool, workdir: Path | None) -> int:
     if workdir is None:
         backup = backup_progress([i["id"] for i in topics])
         try:
-            notify_discord(build_summary(items, state, topics, backup))
+            notify_discord(build_summary(items, state, topics, backup, usage=usage_text()))
         except Exception as exc:  # the push never changes the run's result
             print("discord failed", type(exc).__name__)
     return 1 if failures else 0
@@ -435,9 +437,9 @@ BACKUP_ZH = {"pushed": "✅ 已推送 GitHub", "unchanged": "➖ 無變更", "fa
 
 
 def build_summary(items: list[dict], state: dict, topics: list[dict], backup: str | None,
-                  problem: str | None = None) -> str:
+                  problem: str | None = None, usage: str = "") -> str:
     """Discord text (< 2000 chars): overall and per-specialty progress, this run's topics
-    with note/mail status, next batch, backup status. Names and statuses only."""
+    with note/mail status, next batch, backup status, remaining quota. Names and statuses only."""
     now = datetime.now()
     done = sum(1 for i in items if state.get(i["id"], {}).get("status") == "done")
     left = len(items) - done
@@ -487,7 +489,9 @@ def build_summary(items: list[dict], state: dict, topics: list[dict], backup: st
     if backup:
         lines.append("進度備份：" + BACKUP_ZH.get(backup, backup))
     text = "\n".join(lines)
-    return text if len(text) <= 1990 else text[:1980] + "\n…"
+    tail = "\n\n" + usage if usage else ""
+    room = 1990 - len(tail)  # the quota lines are never the part cut off
+    return (text if len(text) <= room else text[:room - 10] + "\n…") + tail
 
 
 def notify_discord(text: str) -> str:

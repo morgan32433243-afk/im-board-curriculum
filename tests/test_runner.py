@@ -41,6 +41,7 @@ class DailyTest(unittest.TestCase):
                         mock.patch.object(r, "GATEWAY_ENV", env),
                         mock.patch.object(r, "load_items", lambda: ITEMS),
                         mock.patch.object(r, "load_plugin", lambda: object()),
+                        mock.patch.object(r, "usage_text", lambda: ""),
                         mock.patch.dict(os.environ, {}, clear=False)]
         for p in self.patches:
             p.start()
