@@ -2860,5 +2860,181 @@
   "mail": "failed",
   "obsidian": "written",
   "seconds": 325
+ },
+ "pm261": {
+  "attempts": 1,
+  "last_try": "2027-01-02T06:00:07",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-62227d05e362723f475add3705a85e31",
+  "mail": "failed",
+  "obsidian": "written",
+  "seconds": 308
+ },
+ "pm262": {
+  "attempts": 1,
+  "last_try": "2027-01-02T06:05:18",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-ec2d81d61c4cb0068ad09c8e9e4fd657",
+  "mail": "failed",
+  "obsidian": "written",
+  "seconds": 319
+ },
+ "pm263": {
+  "attempts": 1,
+  "last_try": "2027-01-02T06:10:40",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-24b86e73474267f4254caf83bd072b85",
+  "mail": "failed",
+  "obsidian": "written",
+  "seconds": 291
+ },
+ "pm264": {
+  "attempts": 1,
+  "last_try": "2027-01-02T06:15:34",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-e79314677af546669be5b6a0ec89828d",
+  "mail": "failed",
+  "obsidian": "written",
+  "seconds": 370
+ },
+ "pm265": {
+  "attempts": 1,
+  "last_try": "2027-01-02T06:21:47",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-81bb7fdbd5b770e0f88b0b4251bc726b",
+  "mail": "failed",
+  "obsidian": "written",
+  "seconds": 294
+ },
+ "pm266": {
+  "attempts": 1,
+  "last_try": "2027-01-02T06:26:43",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-1e4cd1b68876b5b5e20b50daca46d66e",
+  "mail": "failed",
+  "obsidian": "written",
+  "seconds": 460
+ },
+ "pm267": {
+  "attempts": 1,
+  "last_try": "2027-01-02T06:34:26",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-76c9acf589c677430b81b1c1ac40cd76",
+  "mail": "failed",
+  "obsidian": "written",
+  "seconds": 296
+ },
+ "pm268": {
+  "attempts": 1,
+  "last_try": "2027-01-02T06:39:24",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-b6a207c7adc556093916f4aa29f2387d",
+  "mail": "failed",
+  "obsidian": "written",
+  "seconds": 289
+ },
+ "pm269": {
+  "attempts": 1,
+  "last_try": "2027-01-02T06:44:16",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-1d4a44584c7c4adae8ffc7b36e817af8",
+  "mail": "failed",
+  "obsidian": "written",
+  "seconds": 323
+ },
+ "pm270": {
+  "attempts": 1,
+  "last_try": "2027-01-02T06:49:42",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-034605a69aadb5a4d4997f46a20b86ab",
+  "mail": "failed",
+  "obsidian": "written",
+  "seconds": 393
+ },
+ "pm271": {
+  "attempts": 1,
+  "last_try": "2027-01-02T06:56:17",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-891a39e0b27343b2d04f60a5930f8a3e",
+  "mail": "failed",
+  "obsidian": "written",
+  "seconds": 314
+ },
+ "pm272": {
+  "attempts": 1,
+  "last_try": "2027-01-02T07:01:34",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-2128ea4b67c9dc7b546662e0d42152e6",
+  "mail": "failed",
+  "obsidian": "written",
+  "seconds": 469
+ },
+ "pm273": {
+  "attempts": 1,
+  "last_try": "2027-01-02T07:09:26",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-8d0dc211233a4e529b8c2ff5dcfec3be",
+  "mail": "failed",
+  "obsidian": "written",
+  "seconds": 287
+ },
+ "pm274": {
+  "attempts": 1,
+  "last_try": "2027-01-02T07:14:15",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-1599117207d5b5db3e8ffd11daf4f7f1",
+  "mail": "failed",
+  "obsidian": "written",
+  "seconds": 377
+ },
+ "pm275": {
+  "attempts": 1,
+  "last_try": "2027-01-02T07:20:35",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-64463f7f2cd0ef1ef7b965b42052661e",
+  "mail": "failed",
+  "obsidian": "written",
+  "seconds": 335
+ },
+ "pm276": {
+  "attempts": 1,
+  "last_try": "2027-01-02T07:26:12",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-79273fdbf5dba282df9379ce35080060",
+  "mail": "failed",
+  "obsidian": "written",
+  "seconds": 397
  }
 }
