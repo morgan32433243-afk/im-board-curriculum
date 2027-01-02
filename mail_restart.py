@@ -1,4 +1,5 @@
-"""Restart Mail.app before a batch of curriculum mails (user decision 2027-01-02).
+"""Restart Mail.app: before each batch of curriculum mails, and daily at 04:30 on its own
+(launchd com.morgan.mail-restart) for the other senders (user decisions 2027-01-02).
 
 Mail keeps every message sent through AppleScript in memory (about 120 MB each, measured
 2027-01-02) until it quits. After 31 days it held 15.4 GB and stopped answering, so 21
@@ -9,9 +10,14 @@ writing) or the Outbox is not empty. Force is used only when Mail does not quit 
 """
 from __future__ import annotations
 
+import fcntl
 import subprocess
+import sys
 import time
+from datetime import datetime
+from pathlib import Path
 
+DATA = Path(__file__).resolve().parent / "data"
 ASK_TIMEOUT = 20
 OUTBOX_WAIT = 60
 QUIT_WAIT = 20
@@ -51,6 +57,35 @@ def _outbox() -> str | None:
 
 
 def restart_mail() -> str:
+    """One restart at a time: a batch starting during the daily restart waits for it."""
+    with open(DATA / ".mail_restart.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return _restart()
+
+
+def _batch_running() -> bool:
+    with open(DATA / ".daily.lock", "a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+        return False
+
+
+def main() -> int:
+    """The daily restart. Discord is told only when something needs attention."""
+    # launchd starts missed jobs together after sleep; never interrupt a batch being mailed.
+    result = "skipped_batch" if _batch_running() else restart_mail()
+    print(datetime.now().isoformat(timespec="seconds"), "mail restart", result, flush=True)
+    from curriculum_runner import MAIL_RESTART_ZH, notify_discord
+    text = "❌ Mail 每日重啟後仍沒有回應，寄信與晨報收信可能中斷" if result == "failed" \
+        else MAIL_RESTART_ZH.get(result)
+    if text:
+        notify_discord("📮 **Mail 每日重啟**\n" + text)
+    return 1 if result == "failed" else 0
+
+
+def _restart() -> str:
     """'restarted', 'forced', 'skipped_compose', 'skipped_outbox' or 'failed' (Mail does
     not answer afterwards)."""
     pid = _pid()
@@ -76,3 +111,7 @@ def restart_mail() -> str:
     if not _wait(lambda: _outbox() is not None, START_WAIT):
         return "failed"
     return "forced" if forced else "restarted"
+
+
+if __name__ == "__main__":
+    sys.exit(main())
