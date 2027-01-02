@@ -3036,5 +3036,178 @@
   "mail": "submitted",
   "obsidian": "written",
   "seconds": 397
+ },
+ "pm277": {
+  "attempts": 1,
+  "last_try": "2027-01-02T12:00:08",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-315f8a608990df98a2e4133473b68584",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 177
+ },
+ "pm278": {
+  "attempts": 1,
+  "last_try": "2027-01-02T12:03:07",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-741aec9453ba4659c282fab034de95d0",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 234
+ },
+ "pm279": {
+  "attempts": 1,
+  "last_try": "2027-01-02T12:07:04",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-39abb8c293f430e1e5a7148116aee5db",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 185
+ },
+ "pm280": {
+  "attempts": 1,
+  "last_try": "2027-01-02T12:10:12",
+  "engine": "codex",
+  "mode": "new",
+  "status": "failed",
+  "error": "TimeoutExpired"
+ },
+ "pm281": {
+  "attempts": 1,
+  "last_try": "2027-01-02T12:20:15",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-44aadb7e1d9c72b7f19240c3cc60d77e",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 202
+ },
+ "pm282": {
+  "attempts": 1,
+  "last_try": "2027-01-02T12:23:39",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-aca01a1416892accbee9a2c53ea85af3",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 262
+ },
+ "pm283": {
+  "attempts": 1,
+  "last_try": "2027-01-02T12:28:04",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-179bbe8124ed2c479e413b3d046b04d8",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 180
+ },
+ "pm284": {
+  "attempts": 1,
+  "last_try": "2027-01-02T12:31:06",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-246ecf66be7d8a57cdc7c1071ac977b3",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 264
+ },
+ "pm285": {
+  "attempts": 1,
+  "last_try": "2027-01-02T12:35:33",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-415cfffe572e543123ab8242f2acfb66",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 203
+ },
+ "pm286": {
+  "attempts": 1,
+  "last_try": "2027-01-02T12:38:59",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-cd1e3611f789f6430c8f9cb26ba7da9a",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 269
+ },
+ "pm287": {
+  "attempts": 1,
+  "last_try": "2027-01-02T12:43:31",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-d1d0c8c2919f34467366246265b73e72",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 191
+ },
+ "pm288": {
+  "attempts": 1,
+  "last_try": "2027-01-02T12:46:45",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-37ec783f6c988e8d4527a9b93c61099b",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 247
+ },
+ "pm289": {
+  "attempts": 1,
+  "last_try": "2027-01-02T12:50:55",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-91b538adb67ea33adba31e8737a2f468",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 206
+ },
+ "pm290": {
+  "attempts": 1,
+  "last_try": "2027-01-02T12:54:24",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-4db2dfa0fd33c0ede5c9d90553dbd66a",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 245
+ },
+ "pm291": {
+  "attempts": 1,
+  "last_try": "2027-01-02T12:58:34",
+  "engine": "claude",
+  "mode": "new",
+  "status": "done",
+  "job_id": "claude-160280b80add6965feb5286f455c398a",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 182
+ },
+ "pm292": {
+  "attempts": 1,
+  "last_try": "2027-01-02T13:01:39",
+  "engine": "codex",
+  "mode": "new",
+  "status": "done",
+  "job_id": "codex-1da858d09f86253566f9e2208b58d2f4",
+  "mail": "submitted",
+  "obsidian": "written",
+  "seconds": 326
  }
 }
