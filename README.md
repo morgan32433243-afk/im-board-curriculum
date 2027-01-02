@@ -23,6 +23,7 @@ Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。�
 - [x] 2026-12-09 Discord 推播（使用者決定：每次跑完就推、與查房 ward health 同一頻道 `1485223898273550443`、內容全包含）：整體與各科進度、本次各題（引擎、新筆記／補充、Obsidian、寄信、耗時、失敗與重試）、下一批、備份狀態；無法啟動（vault 設定缺失、流程載入失敗）也會推。用 `~/.hermes/.env` 的 `DISCORD_BOT_TOKEN`，僅在發送時讀取、不放進環境變數（避免傳給 Claude／Codex 子程序）、不記錄；`allowed_mentions` 關閉。失敗只記 `data/daily.log` 的 `discord failed`，不影響當次結果。12/9 測試推播成功
 - [x] 2026-12-30 推播末尾加上「剩餘額度」（使用者要求）：`usage_report.py` 以 `claude -p /usage` 與 `codex app-server` 的 `account/rateLimits/read` 查詢 5 小時／本週剩餘百分比與重置時間，不呼叫模型；訂閱方案只提供百分比，沒有 token 數。剩 20% 以下標 ⚠️；讀取失敗顯示「讀不到」，不影響課表。單獨查看：`python3 usage_report.py`
 - [x] 2026-12-30 改為每天 32 題（使用者決定；`PER_RUN = 16`）。依據：兩引擎各試跑 2 題，每題約用掉 5 小時額度的 4%。保護：每題開始前查額度，任一邊 5 小時額度低於 30% 就停止（讀不到則繼續）；同一引擎連續失敗 2 題就停止，且這幾題不計失敗次數；提前停止的原因列於 Discord，剩餘題目留到下一次。摘要每題改為精簡格式，筆記／寄信只在異常時標示
+- [x] 2027-01-02 每次正式執行前自動重啟 Mail（使用者要求；`mail_restart.py`）。原因：Mail 每寄一封平均多占約 120 MB 且不釋放，連開 31 天累積到 15.4 GB 後卡死，1/1 12:38 起 pm256–pm276 共 21 封寄信失敗（1/2 重啟 Mail 後補寄）。規則：Mail 有回應但有撰寫中的信或寄件匣未清空時不重啟（照常執行，Discord 註明）；正常結束不了才強制結束；重啟後仍無回應則本次不執行，題目留到下一次並推播。`--dry-run`、`--workdir` 與沒有題目時不重啟
 
 ## 已決定（2026-12-05，使用者）
 - 獨立新專案；課表細到約 300 個疾病；照書本順序一科一科來。
@@ -41,6 +42,7 @@ Pocket Medicine 第 9 版**只當疾病目錄**（308 題、書本順序）。�
 | `curriculum/疾病清單審核.md` | 由腳本產生的審核清單（只含名稱、資料夾、PDF 頁碼） |
 | `scripts/extract_candidates.py` | 從索引目錄頁與章節標題擷取章節頁碼範圍 → `data/candidates.json` |
 | `curriculum_runner.py` | 出題並呼叫原流程函式（`ask()`）；`trial` 子指令只寫暫存資料夾、不寄信 |
+| `mail_restart.py` | 每次正式執行前重啟 Mail，避免記憶體累積 |
 | `scripts/verify_curriculum.py` | 驗證每題的搜尋詞確實出現在該章節頁面 → `data/verified.json`、審核清單 |
 | `data/progress.json` | 進度紀錄（題號、引擎、job_id、時間、寄信狀態；不含筆記內容），進 Git 作為備份 |
 | `data/` 其他 | 執行資料（不進 Git） |

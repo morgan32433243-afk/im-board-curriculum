@@ -35,6 +35,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+from mail_restart import restart_mail
 from usage_report import five_hour_left, usage_text
 
 ROOT = Path(__file__).resolve().parent
@@ -374,6 +375,15 @@ def _daily_locked(count: int, dry_run: bool, workdir: Path | None) -> int:
             notify_discord(build_summary(items, state, topics, None,
                                          problem=f"無法載入醫學問答流程（{type(exc).__name__}）"))
         return 1
+    mail_note = ""
+    if send_mail and topics:
+        result = restart_mail()
+        print("mail restart", result)
+        if result == "failed":  # notes would be written but never mailed: leave them for later
+            notify_discord(build_summary(items, state, topics, None,
+                                         problem="Mail 重啟後仍沒有回應，題目留到下一次"))
+            return 1
+        mail_note = MAIL_RESTART_ZH.get(result, "")
     failures = 0
     attempted: list[dict] = []
     streak: dict[str, list[dict]] = {}  # engine -> entries of its current run of failures
@@ -434,7 +444,8 @@ def _daily_locked(count: int, dry_run: bool, workdir: Path | None) -> int:
     if workdir is None:
         backup = backup_progress([i["id"] for i in attempted])
         try:
-            notify_discord(build_summary(items, state, attempted, backup, usage=usage_text(), stopped=stopped))
+            notify_discord(build_summary(items, state, attempted, backup, usage=usage_text(), stopped=stopped,
+                                         mail_note=mail_note))
         except Exception as exc:  # the push never changes the run's result
             print("discord failed", type(exc).__name__)
     return 1 if failures else 0
@@ -457,6 +468,10 @@ SECTION_SHORT = {"CARDIOLOGY": "心臟", "PULMONARY": "胸腔", "GASTROENTEROLOG
                  "HEMATOLOGY-ONCOLOGY": "血腫", "INFECTIOUS DISEASES": "感染", "ENDOCRINOLOGY": "內分泌",
                  "RHEUMATOLOGY": "風濕", "NEUROLOGY": "神經", "CONSULTS": "會診"}
 MAIL_ZH = {"submitted": "已交給 Mail", "not_sent": "未寄", "failed": "⚠️ 寄信失敗"}
+# Only what the user may need to act on; a normal restart is not mentioned.
+MAIL_RESTART_ZH = {"forced": "⚠️ Mail 沒有正常結束，已強制重啟",
+                   "skipped_compose": "⚠️ Mail 有撰寫中的信件，這次沒有重啟",
+                   "skipped_outbox": "⚠️ Mail 寄件匣還有信，這次沒有重啟"}
 OBSIDIAN_ZH = {"written": "已寫入", "updated": "已更新"}
 BACKUP_ZH = {"pushed": "✅ 已推送 GitHub", "unchanged": "➖ 無變更", "failed": "⚠️ 失敗（下次執行會一起補推）",
              "skipped": "➖ 略過"}
@@ -464,7 +479,7 @@ BACKUP_ZH = {"pushed": "✅ 已推送 GitHub", "unchanged": "➖ 無變更", "fa
 
 def build_summary(items: list[dict], state: dict, topics: list[dict], backup: str | None,
                   problem: str | None = None, usage: str = "",
-                  stopped: str = "") -> str:
+                  stopped: str = "", mail_note: str = "") -> str:
     """Discord text (< 2000 chars): overall and per-specialty progress, this run's topics
     with note/mail status, next batch, backup status, remaining quota. Names and statuses only."""
     now = datetime.now()
@@ -504,6 +519,8 @@ def build_summary(items: list[dict], state: dict, topics: list[dict], backup: st
         lines += ["", "🎉 課表已全部跑完" if done == len(items) else "⚠️ 沒有可自動執行的題目"]
     if stopped:
         lines += ["", f"⏸️ **提前停止**：{stopped}"]
+    if mail_note:
+        lines += ["", mail_note]
     exhausted = [i for i in items if state.get(i["id"], {}).get("status") == "failed"
                  and state[i["id"]].get("attempts", 0) >= MAX_ATTEMPTS]
     if exhausted:

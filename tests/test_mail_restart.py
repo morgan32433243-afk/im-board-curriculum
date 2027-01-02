@@ -1,0 +1,67 @@
+"""restart_mail against a simulated Mail; the real app is never touched."""
+import unittest
+from unittest import mock
+
+import mail_restart as m
+
+
+class FakeMail:
+    def __init__(self, answers=True, composing="0", outbox="0", dies_on="quit", restarts_ok=True):
+        self.__dict__.update(answers=answers, composing=composing, outbox=outbox, dies_on=dies_on,
+                             restarts_ok=restarts_ok, pid="1", log=[])
+
+    def tell(self, command):
+        if not self.pid or not self.answers:
+            return None
+        if command == "quit":
+            self.log.append("quit")
+            if self.dies_on == "quit":
+                self.pid = ""
+            return ""
+        return self.composing if "outgoing" in command else self.outbox
+
+    def run(self, args, timeout=30):
+        if args[0] == "kill":
+            self.log.append(args[1])
+            if args[1] == self.dies_on:
+                self.pid = ""
+        elif args[0] == "open":
+            self.log.append("open")
+            self.pid, self.answers = "2", self.restarts_ok
+
+
+class RestartTest(unittest.TestCase):
+    def restart(self, mail):
+        clock = iter(range(0, 100000, 5))
+        with mock.patch.object(m, "_tell", mail.tell), mock.patch.object(m, "_run", mail.run), \
+             mock.patch.object(m, "_pid", lambda: mail.pid), \
+             mock.patch.object(m.time, "sleep", lambda s: None), \
+             mock.patch.object(m.time, "monotonic", lambda: next(clock)):
+            return m.restart_mail()
+
+    def check(self, mail, result, log):
+        self.assertEqual(self.restart(mail), result)
+        self.assertEqual(mail.log, log)
+
+    def test_normal(self):
+        self.check(FakeMail(), "restarted", ["quit", "open"])
+
+    def test_not_running_is_started(self):
+        mail = FakeMail()
+        mail.pid = ""
+        self.check(mail, "restarted", ["open"])
+
+    def test_hung_mail_is_forced(self):
+        self.check(FakeMail(answers=False, dies_on="-TERM"), "forced", ["-TERM", "open"])
+        self.check(FakeMail(answers=False, dies_on="-KILL"), "forced", ["-TERM", "-KILL", "open"])
+
+    def test_left_alone_while_in_use(self):
+        self.check(FakeMail(composing="1"), "skipped_compose", [])
+        self.check(FakeMail(outbox="2"), "skipped_outbox", [])
+
+    def test_no_answer_after_restart(self):
+        self.check(FakeMail(restarts_ok=False), "failed", ["quit", "open"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -32,7 +32,14 @@ ITEMS = [{"id": f"pm{n:03d}", "zh": z, "en": "x", "existing_note": e, "chapter":
 
 
 class DailyTest(unittest.TestCase):
+    restart_result = "restarted"
+
+    def fake_restart(self):
+        self.restarts += 1
+        return self.restart_result
+
     def setUp(self):
+        self.restarts = 0
         self.tmp = Path(tempfile.mkdtemp())
         env = self.tmp / ".env"
         env.write_text("OBSIDIAN_VAULT_PATH=/nonexistent\nOTHER_SECRET=zzz\n")
@@ -42,6 +49,7 @@ class DailyTest(unittest.TestCase):
                         mock.patch.object(r, "load_items", lambda: ITEMS),
                         mock.patch.object(r, "load_plugin", lambda: object()),
                         mock.patch.object(r, "usage_text", lambda: ""),
+                        mock.patch.object(r, "restart_mail", self.fake_restart),
                         mock.patch.object(r, "five_hour_left", lambda: {}),
                         mock.patch.dict(os.environ, {}, clear=False)]
         for p in self.patches:
@@ -104,6 +112,34 @@ class DailyTest(unittest.TestCase):
              mock.patch.multiple(r, **patches):
             r.daily(6, False)
         return json.loads((self.tmp / "progress.json").read_text()), sent[0]
+
+    def test_mail_restarted_once_per_run(self):
+        _, text = self.run_with(ask=self.fake_ask())
+        self.assertEqual(self.restarts, 1)
+        self.assertNotIn("重啟", text)
+
+    def test_skipped_restart_still_runs_and_is_reported(self):
+        self.restart_result = "skipped_compose"
+        _, text = self.run_with(ask=self.fake_ask())
+        self.assertTrue(self.calls)
+        self.assertIn("撰寫中的信件", text)
+
+    def test_dead_mail_leaves_topics_for_next_run(self):
+        self.restart_result = "failed"
+        sent = []
+        with mock.patch.object(r, "ask", self.fake_ask()), mock.patch.object(r, "notify_discord", sent.append):
+            self.assertEqual(r.daily(2, False), 1)
+        self.assertEqual(self.calls, [])
+        self.assertFalse((self.tmp / "progress.json").exists())
+        self.assertIn("Mail 重啟後仍沒有回應", sent[0])
+
+    def test_no_restart_for_dry_run_or_rehearsal(self):
+        r.daily(1, True)
+        with mock.patch.object(r, "ask", self.fake_ask()), \
+             mock.patch.object(r, "scratch_env", lambda *a: None), \
+             mock.patch.object(r, "write_dashboard", lambda *a: None):
+            r.daily(1, False, self.tmp)
+        self.assertEqual(self.restarts, 0)
 
     def test_low_quota_leaves_rest_untouched(self):
         left = iter([{"Claude": 30, "Codex": 90}, {"Claude": 29, "Codex": 90}])
